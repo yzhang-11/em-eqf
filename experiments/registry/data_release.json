@@ -6,15 +6,15 @@
     "index": "experiments/registry/external_sources.json"
   },
   "storage_root": "/autodl-fs/data/em_eqf_catalogs",
-  "source_commit": "0f6ab5bda70839c4ab710b6fc738f5ad8d947a44",
+  "source_commit": "19efc80849685f0e27b3600e2201a41a5824233e",
   "dataset_index": "experiments/registry/datasets.json",
   "scope": "Tracked data, indexed raw/processed inputs, and source files in local root aliases; excludes generated caches and weights in root aliases.",
   "counts": {
-    "tracked_data_files": 665,
-    "data_lfs_files": 431,
+    "tracked_data_files": 775,
+    "data_lfs_files": 516,
     "files_by_delivery": {
-      "git_lfs": 539,
-      "git": 234,
+      "git_lfs": 624,
+      "git": 259,
       "external_bundle": 2617
     },
     "private_excluded": 3,
@@ -6380,6 +6380,265 @@
       "delivery": "external_bundle"
     },
     {
+      "path": "data/Grimsel_ISC/processed/Grimsel_ISC_eq_processed.csv",
+      "bytes": 609986,
+      "sha256": "ea310a08ec3148e9f1f05624821e9a43ad4ee9c711bd550e7901ed01d5a52426",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/processed/Grimsel_ISC_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/processed/Grimsel_ISC_inj_processed.csv",
+      "bytes": 44724476,
+      "sha256": "4d30e532e0574e6dfb9c1fca45edd964abfaa60f4bc6488c51f846102463fb13",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/processed/Grimsel_ISC_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/processed/Grimsel_ISC_observation_windows.csv",
+      "bytes": 38607,
+      "sha256": "d166c349970e905235881fcd29b4c574b8ba0f2083f499ed20d8185e1bc39e02",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/processed/Grimsel_ISC_observation_windows.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/processed/Grimsel_ISC_summary.json",
+      "bytes": 389,
+      "sha256": "c67384dac7813b7d5857eb258667207b01c25cec74bf9a54c77ebb4ef4ea7309",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/processed/Grimsel_ISC_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HF2.mat",
+      "bytes": 2034419,
+      "sha256": "affbb063eb861f92b445662701419004157177bc21d7af6451ccae3424af5cce",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HF2.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HF3.mat",
+      "bytes": 1730585,
+      "sha256": "288d6ad680cf32c308e17ffe1f0ca8fbb11efb50209929b93b539e74aa1eaffc",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HF3.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HF5.mat",
+      "bytes": 1595537,
+      "sha256": "ea111a3a9598a01860ef66b1e5b9ac2f0429e05a5b01cd8ed415b70542819afb",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HF5.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HF6.mat",
+      "bytes": 3406819,
+      "sha256": "d6d8bc754bd060e6014c207353272bef8cab69cc252a5e96e53910a3b3f810b1",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HF6.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HF8.mat",
+      "bytes": 1776892,
+      "sha256": "23f52ecf28f1ad227164faf50ed0fb923645268506341925753373f388a090ae",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HF8.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HS1.mat",
+      "bytes": 385493,
+      "sha256": "19b275764a4ec603fb77a74bc7708b01e3cc2e6b0ca20cf05ce2bbefeb23ebf9",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HS1.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HS2.mat",
+      "bytes": 312296,
+      "sha256": "3c633b8462b3ad3b8055a03c6f08165d25f92afcb4b87198d0abc8acaf1527f6",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HS2.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HS3.mat",
+      "bytes": 334385,
+      "sha256": "70d34b29e1e5ebfedc28e056076a8a85cf1144a4591e0013db799c2d73716d70",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HS3.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HS4.mat",
+      "bytes": 402184,
+      "sha256": "83f93c8cc75d25108d1db13327e1eed618cdc452a0dcd17f1d403134eb6f1d42",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HS4.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HS5.mat",
+      "bytes": 324397,
+      "sha256": "89776210539f50a1c1bbdab94b26c9967ad34bde1b527389c127aedd639f228c",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HS5.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/raw/GTS_HS8.mat",
+      "bytes": 320914,
+      "sha256": "d489fe9abb0e41db0b241b050f898dccfd809f3a0d6d4d85863908ce61e2446a",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/raw/GTS_HS8.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Grimsel_ISC/sources.json",
+      "bytes": 1097,
+      "sha256": "358ebf28323d1aab56aaa9e3cb84ee5d19e8cfdd73a891fb681d8b2fc1d4882a",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/HFTS1_Sugg/processed/HFTS1_Sugg_eq_processed.csv",
+      "bytes": 12014324,
+      "sha256": "4f21d26ed038215c313fdb58cf709d493378c067926b7c86e738b24af51d3d2d",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/processed/HFTS1_Sugg_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/processed/HFTS1_Sugg_inj_processed.csv",
+      "bytes": 2493,
+      "sha256": "0fc3467c4c7075ff645f5bf8ad2496ef7a7c6737b01b3c95dcdeef9542c3db9f",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/processed/HFTS1_Sugg_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/processed/HFTS1_Sugg_summary.json",
+      "bytes": 514,
+      "sha256": "0ad23b88c57b78865bd886be183de2a996b364d34f2f6d477498a30fb9bd305a",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/processed/HFTS1_Sugg_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #4SM Rd9 161010.xlsm",
+      "bytes": 2302992,
+      "sha256": "623c4a9bb8074225ac53782212503bb9060d7c54a760c604d00046d351985c14",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #4SM Rd9 161010.xlsm",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #4SU Rd9 161010.xlsm",
+      "bytes": 2302168,
+      "sha256": "3009c9da512d0b0db48dea6b567061aed5f760123354ed224c8dd5e340c57ac1",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #4SU Rd9 161010.xlsm",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #6SM Rd8 161010.xlsm",
+      "bytes": 2295348,
+      "sha256": "34c2738d27ce9b6bd63e7a42402440f489b1a8e24301cf0aafb6eff151891c5d",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #6SM Rd8 161010.xlsm",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #6SU Rd9 161010.xlsm",
+      "bytes": 2297026,
+      "sha256": "f5237a11fb3e54698835b524536f8cc34abfcf359af561842fd41ba18ebc7079",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #6SU Rd9 161010.xlsm",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #7RM Rd10 161010.xlsm",
+      "bytes": 2361498,
+      "sha256": "aaab1ee9737a17127c167a0d4f187a610c3594b7b6ff42762b413efb808bae20",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #7RM Rd10 161010.xlsm",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #7SU Rd9 161010.xlsm",
+      "bytes": 2323294,
+      "sha256": "fc981f7210b3b626bf3fe41b70720b9695665461baa310b763b9b4aaf84a619d",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #7SU Rd9 161010.xlsm",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #8SM Rd10 161010.xlsm",
+      "bytes": 2308640,
+      "sha256": "c7b8ea8705f7a715282643ea8ec3cd3d820841f7e1eea0fbdc7291d46c398666",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #8SM Rd10 161010.xlsm",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #8SU Rd11 161011.xlsm",
+      "bytes": 2331426,
+      "sha256": "22dc6c34744420fd5061ccd3b22111d398dbd8c49135c9982e61b7d80df8c7b8",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #8SU Rd11 161011.xlsm",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/raw/sugg-a-171-pads-events.csv",
+      "bytes": 50023290,
+      "sha256": "c65984ec5da011c5a05e6645eb447a66aedce8af48c38f1d7249d832b2063226",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/raw/sugg-a-171-pads-events.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS1_Sugg/sources.json",
+      "bytes": 3695,
+      "sha256": "b222494a27ef418a18ae25ccd31cf6925f442c58729a1ef414c90b2ad8d78ea0",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/HFTS2_Boxwood/processed/HFTS2_Boxwood_eq_processed.csv",
+      "bytes": 4941765,
+      "sha256": "6ab4a0eb6573f76260a53268c5d25092d266e0cecc009436cc38b19cbc563915",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/processed/HFTS2_Boxwood_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS2_Boxwood/processed/HFTS2_Boxwood_inj_processed.csv",
+      "bytes": 900,
+      "sha256": "a785fd4de3f2e20280850e8c246dbce31a647b96ecbd5233bd27f9f19699acce",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/processed/HFTS2_Boxwood_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS2_Boxwood/processed/HFTS2_Boxwood_summary.json",
+      "bytes": 515,
+      "sha256": "a826ed4d1f404bfddf35cc705bcc405740c963541c6d75f4588c9b76b1eb3a91",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/processed/HFTS2_Boxwood_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_1H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "bytes": 4712787,
+      "sha256": "661950f5feb47a37a9d51cb990429bf5ade7f24115c79c0d6ca7ca11ff8f6392",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_1H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_2H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "bytes": 11896723,
+      "sha256": "3d6425b6cdf09aff01933a73eb01ec4a032b377481a8f548e4728f9480f54d84",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_2H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_4H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "bytes": 21136242,
+      "sha256": "6db41ede5f90de856864d4da23f2c36a801e4e659a28ff335554c69ff966f8d1",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_4H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS2_Boxwood/raw/boxwood_fracfocus.csv",
+      "bytes": 748,
+      "sha256": "be3ba299809dc14a861c763bd038a4e7a64cbf9c9ad69bc8623e6214145099f2",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/raw/boxwood_fracfocus.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/HFTS2_Boxwood/sources.json",
+      "bytes": 2017,
+      "sha256": "316862678ecc41453600599535bda1dfd7da9b9bdb8aac7e3e3961847097e21d",
+      "source_path": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/sources.json",
+      "delivery": "git"
+    },
+    {
       "path": "data/Hengill/processed/processed_Hengill.csv",
       "bytes": 377713,
       "sha256": "13ddd12eeecb51d81fc21622ac2be89eac95874e250c02cfc93b4ee2a5fa8067",
@@ -9050,34 +9309,6 @@
       "via": "data/JMA/raw/h2024.zip"
     },
     {
-      "path": "data/KNMI_Induced/processed/KNMI_Induced_eq_processed.csv",
-      "bytes": 1028425,
-      "sha256": "daa6ee02bc11d8a0234dd42c9bd271fd9d92b1afa216cac858c3ae5c470fc774",
-      "source_path": "/root/autodl-tmp/em_eqf/data/KNMI_Induced/processed/KNMI_Induced_eq_processed.csv",
-      "delivery": "git_lfs"
-    },
-    {
-      "path": "data/KNMI_Induced/processed/KNMI_Induced_summary.json",
-      "bytes": 281,
-      "sha256": "58bdc032714472e00e3ed545c36f688ac0704b25626d1548e1c7a850680dce23",
-      "source_path": "/root/autodl-tmp/em_eqf/data/KNMI_Induced/processed/KNMI_Induced_summary.json",
-      "delivery": "git"
-    },
-    {
-      "path": "data/KNMI_Induced/raw/induced_1986_2025.xml.gz",
-      "bytes": 451576,
-      "sha256": "a5232863440d5e0d709b6cd3267663fda54e356654d1ded3506095bb5ea2e418",
-      "source_path": "/root/autodl-tmp/em_eqf/data/KNMI_Induced/raw/induced_1986_2025.xml.gz",
-      "delivery": "git_lfs"
-    },
-    {
-      "path": "data/KNMI_Induced/sources.json",
-      "bytes": 622,
-      "sha256": "a117cde1b2aae4a62b3b965237b0a30bae218390e7e7b2e95321d3668c1cbebe",
-      "source_path": "/root/autodl-tmp/em_eqf/data/KNMI_Induced/sources.json",
-      "delivery": "git"
-    },
-    {
       "path": "data/Kansas_Harper_Sumner/processed/Kansas_Harper_Sumner_eq_processed.csv",
       "bytes": 724969,
       "sha256": "7c341f70e37f2b0ae73f2b84fde508bce78b2c631dc8a193f838ac1376e5856a",
@@ -9113,59 +9344,108 @@
       "delivery": "git"
     },
     {
-      "path": "data/Kiskatinaw/processed/Kiskatinaw_eq_processed.csv",
-      "bytes": 1322204,
-      "sha256": "a455e893b4ef746430873f168ea1130bee1d32c490769eaab08b8ddd86b10419",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Kiskatinaw/processed/Kiskatinaw_eq_processed.csv",
+      "path": "data/MSEEL_MIP3H/processed/MSEEL_MIP3H_eq_processed.csv",
+      "bytes": 1543224,
+      "sha256": "2d31010c11888fa4619da38ad2a3f6e57a08cc1dc4ab92e3507df21ac3807a38",
+      "source_path": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/processed/MSEEL_MIP3H_eq_processed.csv",
       "delivery": "git_lfs"
     },
     {
-      "path": "data/Kiskatinaw/processed/Kiskatinaw_summary.json",
-      "bytes": 247,
-      "sha256": "336d23c56405bda8ede9b9703b37e57986f94ebe5e934ded4d78791329292343",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Kiskatinaw/processed/Kiskatinaw_summary.json",
-      "delivery": "git"
-    },
-    {
-      "path": "data/Kiskatinaw/raw/EarthquakeCatalog_KiskatinawArea_Rothetal_Dec2020.csv",
-      "bytes": 1435555,
-      "sha256": "b79749a06ebca5413ca503e42e365d8181fc4ebcb8afcce9b6c58d01a1ab4693",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Kiskatinaw/raw/EarthquakeCatalog_KiskatinawArea_Rothetal_Dec2020.csv",
+      "path": "data/MSEEL_MIP3H/processed/MSEEL_MIP3H_inj_processed.csv",
+      "bytes": 17731436,
+      "sha256": "9c7a2513db54f08248fac8aea47cf38c5c32cfd8b7fe7774ddfa176e2939c932",
+      "source_path": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/processed/MSEEL_MIP3H_inj_processed.csv",
       "delivery": "git_lfs"
     },
     {
-      "path": "data/Kiskatinaw/sources.json",
-      "bytes": 986,
-      "sha256": "7a02f1108cdfa33d253badb94011476794150c96b0ff6783440e2db028fb5072",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Kiskatinaw/sources.json",
-      "delivery": "git"
-    },
-    {
-      "path": "data/Lacq_SISLACQ2021/processed/Lacq_SISLACQ2021_eq_processed.csv",
-      "bytes": 196087,
-      "sha256": "9b465863f100ed8e0912bbd4b33ba17556d4acd89acd9a073aaf21d40a1b47f0",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Lacq_SISLACQ2021/processed/Lacq_SISLACQ2021_eq_processed.csv",
+      "path": "data/MSEEL_MIP3H/processed/MSEEL_MIP3H_observation_windows.csv",
+      "bytes": 1002,
+      "sha256": "b86a8a6fff5f9f0dd96e2ca32590a91f26dbe2f1a9f89f1de58d85894b106ee0",
+      "source_path": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/processed/MSEEL_MIP3H_observation_windows.csv",
       "delivery": "git_lfs"
     },
     {
-      "path": "data/Lacq_SISLACQ2021/processed/Lacq_SISLACQ2021_summary.json",
-      "bytes": 303,
-      "sha256": "9daec07df580d3cf85838dfe51bbc4e77e74f27d08a26737b2a951c511cbd2ec",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Lacq_SISLACQ2021/processed/Lacq_SISLACQ2021_summary.json",
+      "path": "data/MSEEL_MIP3H/processed/MSEEL_MIP3H_summary.json",
+      "bytes": 179,
+      "sha256": "bceba0a9f105fca89884d17d8b9966577ff37877bc4aed0278184f58e08c6de7",
+      "source_path": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/processed/MSEEL_MIP3H_summary.json",
       "delivery": "git"
     },
     {
-      "path": "data/Lacq_SISLACQ2021/raw/CATALOG_LACQ.txt",
-      "bytes": 144489,
-      "sha256": "09ad0fba3bfaeb6d0849fa2291ecfb32f51d4b7afad7840abc09c4c9f75340dd",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Lacq_SISLACQ2021/raw/CATALOG_LACQ.txt",
+      "path": "data/MSEEL_MIP3H/raw/Microseismic Locations for MIP-3H.zip",
+      "bytes": 362518,
+      "sha256": "95ecd2cabfbd894b30eb0b21dcfe394c8d230a573e8eb7e3273a304a14d445cf",
+      "source_path": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/raw/Microseismic Locations for MIP-3H.zip",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/MSEEL_MIP3H/raw/Pump data for MIP-3H_CSV&RDV formats.zip",
+      "bytes": 17049727,
+      "sha256": "efdc32ac0615c52ee779fea2c0471e8fcfd05a8d921ca929af815b547fd6b5c9",
+      "source_path": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/raw/Pump data for MIP-3H_CSV&RDV formats.zip",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/MSEEL_MIP3H/sources.json",
+      "bytes": 400,
+      "sha256": "5128b5a52210f5a0bee8f15e928a0b1120e67af84ee25965bffd483bb0e0a7ae",
+      "source_path": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/sources.json",
       "delivery": "git"
     },
     {
-      "path": "data/Lacq_SISLACQ2021/sources.json",
-      "bytes": 1974,
-      "sha256": "8cfbf3a53b08ba4fca2fc4ec2498d681fbf1165d21cd8e3bd7150b82446887bc",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Lacq_SISLACQ2021/sources.json",
+      "path": "data/Musreau_Lake/processed/Musreau_Lake_eq_processed.csv",
+      "bytes": 1387709,
+      "sha256": "96fa816c7754767c423ea7c804c8cbc80f9f04ecf422fbd472545aaf6724b674",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/processed/Musreau_Lake_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Musreau_Lake/processed/Musreau_Lake_inj_by_well.csv",
+      "bytes": 507264,
+      "sha256": "b81d1c12f962948bb76549c98fcecb43fd7b4e89e71a5dca55cb3db7e7062d99",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/processed/Musreau_Lake_inj_by_well.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Musreau_Lake/processed/Musreau_Lake_inj_processed.csv",
+      "bytes": 42826,
+      "sha256": "3b1ffaa1dc5989c358a19de85449d5445d5326a17f7ec92f7a2c474e7d86100b",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/processed/Musreau_Lake_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Musreau_Lake/processed/Musreau_Lake_observation_windows.csv",
+      "bytes": 41090,
+      "sha256": "c4269e0fbcb53d0f8b579fd2472a2ac890284cbc3e7e125c253fb744f17a5627",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/processed/Musreau_Lake_observation_windows.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Musreau_Lake/processed/Musreau_Lake_summary.json",
+      "bytes": 253,
+      "sha256": "9ba547ed1719b8c370775d551541271df6a8691783355cdbdd42a6242a2031ee",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/processed/Musreau_Lake_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Musreau_Lake/raw/INJ.mat",
+      "bytes": 56828,
+      "sha256": "f3bf7f7b43e3c75efc91fcfa777508d4382ba9e21d99c42141784f99fce0b9d9",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/raw/INJ.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Musreau_Lake/raw/TableS1.csv",
+      "bytes": 3186374,
+      "sha256": "bbcb6cee5189f58ac883941c72839197dd9bb6e05eb53267f5eb9175862f40da",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/raw/TableS1.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Musreau_Lake/sources.json",
+      "bytes": 354,
+      "sha256": "d462a8ab3f15df2272b3a8822e6d0a5e3b1ea1df8ba6a7b26be454f9420e708c",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/sources.json",
       "delivery": "git"
     },
     {
@@ -17947,6 +18227,62 @@
       "delivery": "external_bundle"
     },
     {
+      "path": "data/Ohio_Harrison/processed/Ohio_Harrison_eq_processed.csv",
+      "bytes": 537482,
+      "sha256": "8fad7ac1e9edd8e65753fb258ee7cf5f4bfb1d30843d4fcd41bb6286620018e7",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/processed/Ohio_Harrison_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Ohio_Harrison/processed/Ohio_Harrison_inj_processed.csv",
+      "bytes": 3121,
+      "sha256": "b74c4a364e864b5ec8720a0b38812738bb7343c47df059f13e67810b80f77465",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/processed/Ohio_Harrison_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Ohio_Harrison/processed/Ohio_Harrison_observation_windows.csv",
+      "bytes": 201,
+      "sha256": "28edf36c313a32c7beaffd64c23ff63a48b431842b7654c4b2dc636e107595db",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/processed/Ohio_Harrison_observation_windows.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Ohio_Harrison/processed/Ohio_Harrison_summary.json",
+      "bytes": 370,
+      "sha256": "417cac421d4e4f61e769eb8f06f5a760140e0fdc4419ad5d6a22a19df520eced",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/processed/Ohio_Harrison_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Ohio_Harrison/raw/HamiltonOH.txt",
+      "bytes": 89053,
+      "sha256": "88f7f71fb7b3e66ebd5cab45cc6199b9b55dac772c1d6804e0bc5733c9a24f33",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/raw/HamiltonOH.txt",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Ohio_Harrison/raw/RyserOH.txt",
+      "bytes": 169904,
+      "sha256": "73b65aad343dd1f927ea65a2ec8024fd86abdb598a50f4f5aa90bf7f4192dc70",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/raw/RyserOH.txt",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Ohio_Harrison/raw/harrison_fracfocus.csv",
+      "bytes": 2305,
+      "sha256": "0c59fbcc570f2f13d7ddac0c0977069d0b60ba40be0defdad6f796bd316c2b75",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/raw/harrison_fracfocus.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Ohio_Harrison/sources.json",
+      "bytes": 964,
+      "sha256": "5cca99e0a43e5880ea2035225edd6b6c8b54dbbdf8038fdb3be3b0f391f58bfa",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/sources.json",
+      "delivery": "git"
+    },
+    {
       "path": "data/Oklahoma_Alfalfa/processed/Oklahoma_Alfalfa_eq_processed.csv",
       "bytes": 242531,
       "sha256": "089648fb491a15ee336bcac73e976978031e065103440f42ae096b379b0de440",
@@ -17979,6 +18315,41 @@
       "bytes": 1047,
       "sha256": "b0587ca5c43380a770fbf33398f46ba4f27d22790c6ff4f8c14804c8ef7cd6b3",
       "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Alfalfa/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_eq_processed.csv",
+      "bytes": 408165,
+      "sha256": "e0ca3ea4f3bd8fb758adaa5ef6ab255a82214174340568d22a219c5584922194",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_inj_by_well.csv",
+      "bytes": 197231,
+      "sha256": "9f2e001692c46ca4b8cbc3eaa95d19ce22c95b4def0d642b893391bd592f8ab9",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_inj_by_well.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_inj_processed.csv",
+      "bytes": 6167,
+      "sha256": "1db91432d3ce37d1071734b2a53a98fd83b2e1cbf6ec12b0f0eb88116cbe4896",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_summary.json",
+      "bytes": 722,
+      "sha256": "e0581d8118a3ddcf6198b963c34461d578c3f13c27d24f722ee055a3ff579f6f",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_EastCentral/sources.json",
+      "bytes": 414,
+      "sha256": "b6288387100f162b3243a07fe366c0dc13686b063642a60d25f731e3fd1dcb98",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_EastCentral/sources.json",
       "delivery": "git"
     },
     {
@@ -18049,6 +18420,41 @@
       "bytes": 1043,
       "sha256": "1de623707e1fc72c64abab886a8bc11c88257b380ed9a7952ebf29bed47f08da",
       "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Grant/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_eq_processed.csv",
+      "bytes": 1165333,
+      "sha256": "18bf605bea81be3138a12250f6500b32f80e97fa7617a55eb1b6a2d0a0c4905a",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_inj_by_well.csv",
+      "bytes": 103119,
+      "sha256": "24975fbf883ed0fa2502a91cfa40d54328cc77fae862eb779857e635d58e2cf4",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_inj_by_well.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_inj_processed.csv",
+      "bytes": 6048,
+      "sha256": "ae6c785e40b6bdd9c81aa444b577c92b4f1fab58f6de4fde7237bf365405c619",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_summary.json",
+      "bytes": 713,
+      "sha256": "b63c86c68c00dcdbd9973d8213d36a6f8168615b516f873d5c537d8acc1d4ccd",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_Lincoln/sources.json",
+      "bytes": 392,
+      "sha256": "fd3dff8eba60bc625b4bfefbf53e10920222aa4f3f06338f280713ca665553fa",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Lincoln/sources.json",
       "delivery": "git"
     },
     {
@@ -18157,6 +18563,41 @@
       "delivery": "git"
     },
     {
+      "path": "data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_eq_processed.csv",
+      "bytes": 1830389,
+      "sha256": "d0d1a5f69ddc319c59db3c37d20a39cf00f3a340e232ce45f9f88514735a95ac",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_inj_by_well.csv",
+      "bytes": 35847,
+      "sha256": "83d3251005011c4e2e3cad1ce2f65ec07fa156be9713a25601266505b2122ef5",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_inj_by_well.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_inj_processed.csv",
+      "bytes": 5997,
+      "sha256": "276da98053d04430df1a73dff47112b62ede7477938f8cf7f815d7dd769ec82b",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_summary.json",
+      "bytes": 721,
+      "sha256": "94ec1a430d34a3eaa61d7a0a8c1bea04ad71a9570314dee5a3142bfabfe6a917",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_Oklahoma/sources.json",
+      "bytes": 394,
+      "sha256": "68ea7141793fa048a02ff8a48600768fe2fdbf2b143642775288560828ff8a2a",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Oklahoma/sources.json",
+      "delivery": "git"
+    },
+    {
       "path": "data/Oklahoma_Pawnee/processed/Oklahoma_Pawnee_eq_processed.csv",
       "bytes": 236070,
       "sha256": "c7b4190dc9c7adf0d1337a2e3d2c5be774dac368b5a51c00de61c3255009a8d0",
@@ -18227,6 +18668,146 @@
       "delivery": "git"
     },
     {
+      "path": "data/Oklahoma_Template_Inputs/raw/ok_template.csv",
+      "bytes": 10998572,
+      "sha256": "e0d4692e9aedf6f328d1b9aea83af0b6d93ef4d7cb5b19114082354b80ab702f",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/ok_template.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2011.xlsx",
+      "bytes": 3515165,
+      "sha256": "2f923352b2d131fb85e2ab1e8f25aef64ed0930121b8ea799277dc635718d5bd",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2011.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2012.xlsx",
+      "bytes": 3686542,
+      "sha256": "2cb6e3e3088c222d777b751c0ac39638b028f763e0e6fec7f14e85f6e3fedbab",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2012.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2013.xlsx",
+      "bytes": 3751123,
+      "sha256": "d5bcc834066946ebbb60967a3654c37780db597bf3320f530af0fe39aef697ee",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2013.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2014.xlsx",
+      "bytes": 3875663,
+      "sha256": "a5e1661a25f482abdbd5b3107859bb62a330a8a2e4fb7ce27d354f1de5533af7",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2014.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2015.xlsx",
+      "bytes": 3718479,
+      "sha256": "02e42fc7b58e58bd694f16b05625d7e1cf27efc349c17e3405d2ffcc6ece9430",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2015.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2016.xlsx",
+      "bytes": 3766628,
+      "sha256": "1af628eb095c598942d6376f6b35f205a999c88037f2b0a1dc14ede5e405300d",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2016.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2017.xlsx",
+      "bytes": 3812013,
+      "sha256": "60642e6338306bcf55b51ba863a815fff54e823d19fe16e6771d14e0fd24ae87",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2017.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2018.xlsx",
+      "bytes": 3771182,
+      "sha256": "16333772d8609b681367466d0a41775fda9930d2fd44b828fada707587679782",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2018.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2019.xlsx",
+      "bytes": 3785721,
+      "sha256": "f5ffb085c82ad41316ae4aa97cf4505ef9862e9dfcf9b83ca156334982ad85e6",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2019.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2020.xlsx",
+      "bytes": 3931518,
+      "sha256": "bd5ff6a9f9c93d4806595c13707b4fae58a67da1ac5cf2da44f375f3d1a271e8",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2020.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2021.xlsx",
+      "bytes": 3285397,
+      "sha256": "6500917df32769106f8cb309cde3c56376714651f97f5ba27fcdb88817220694",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2021.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2022.xlsx",
+      "bytes": 3269701,
+      "sha256": "cd71464f2f9d69ceeaa0f8551acd6e8561fd02789022fdf0979d2adb8e97d4e8",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2022.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/raw/uic2023.xlsx",
+      "bytes": 3132390,
+      "sha256": "71f2779c52d94951a6adbdc3d77f69dd24d58bb6b5acb0bfbe2f2fb93f73220c",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/raw/uic2023.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Template_Inputs/sources.json",
+      "bytes": 3737,
+      "sha256": "a7d9c836cd169c090f3e32b522f7db197e396d1acb4a9580a423d9c921ce8467",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Template_Inputs/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_eq_processed.csv",
+      "bytes": 448698,
+      "sha256": "84e329b4ed26ac458be20b5692c82c189d46b734da1bfbb9a2025455903bd896",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_inj_by_well.csv",
+      "bytes": 356856,
+      "sha256": "1f940f315e897bfb9d383dc47cdcbc5231ae8d422a7ac4d48348e6d67c54371f",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_inj_by_well.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_inj_processed.csv",
+      "bytes": 9321,
+      "sha256": "a62bb035834d1eb405d19142491829a4f9650b2d87e9e0f70294e9f888d95c31",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_summary.json",
+      "bytes": 715,
+      "sha256": "75c80cd445905c14cebd2ca3d9b990b0375cd04bce3d92521b26654fce3e266e",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_WestCentral/sources.json",
+      "bytes": 620,
+      "sha256": "d11f390f90097e63b0b5f49c622619ffc64dd01f2caa525e03a97fccafa9423f",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_WestCentral/sources.json",
+      "delivery": "git"
+    },
+    {
       "path": "data/Oklahoma_Woods/processed/Oklahoma_Woods_eq_processed.csv",
       "bytes": 395205,
       "sha256": "ac2d1ab17c242f2418498a834850b2aa5d8fa0763d0db5fd7dec1072e530b8ea",
@@ -18259,6 +18840,41 @@
       "bytes": 1043,
       "sha256": "52e7eef876c873f4335678bb714af38c50d7bf462e1f18d488a597a4f6e0a1b9",
       "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woods/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_Woodward/processed/Oklahoma_Woodward_eq_processed.csv",
+      "bytes": 742442,
+      "sha256": "9e99037a63bce7fd828de5e9cc3b6b588b6fe1830c3f17c8d63bd73e07ccd699",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woodward/processed/Oklahoma_Woodward_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Woodward/processed/Oklahoma_Woodward_inj_by_well.csv",
+      "bytes": 16578,
+      "sha256": "b6c5e15f480d5a8d2be75add887e5553e1af01b575749a31fc12397a767ac83b",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woodward/processed/Oklahoma_Woodward_inj_by_well.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Woodward/processed/Oklahoma_Woodward_inj_processed.csv",
+      "bytes": 5915,
+      "sha256": "85bbcc133d8f6f29d83af250350bc6c2cd3b30a4b83cbad89d0242b1d7a9f41d",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woodward/processed/Oklahoma_Woodward_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Oklahoma_Woodward/processed/Oklahoma_Woodward_summary.json",
+      "bytes": 716,
+      "sha256": "2e7c7f60f4f1e9b158fc58c446c774391b172568bc3179280862c7cc9d593411",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woodward/processed/Oklahoma_Woodward_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Oklahoma_Woodward/sources.json",
+      "bytes": 394,
+      "sha256": "8948a0363217df2cba907bebea0a980976a56024186c2b25952fcc18f6f44251",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woodward/sources.json",
       "delivery": "git"
     },
     {
@@ -18598,6 +19214,48 @@
       "delivery": "git"
     },
     {
+      "path": "data/Paralana/processed/Paralana_eq_processed.csv",
+      "bytes": 396668,
+      "sha256": "0c6386670571871ce8091588051b46ba4411715622964b2e85f959369fa7bcf8",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Paralana/processed/Paralana_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Paralana/processed/Paralana_inj_processed.csv",
+      "bytes": 265771,
+      "sha256": "fd42b6ba45cc7157fe7aa874dc129e2931f627609b6d1fd88bc5b886bd63a9db",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Paralana/processed/Paralana_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Paralana/processed/Paralana_observation_windows.csv",
+      "bytes": 85,
+      "sha256": "132a4afa6536f450005d76de03d3fa5fa16b0c249d8239da9f0e2e7bf8491e85",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Paralana/processed/Paralana_observation_windows.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Paralana/processed/Paralana_summary.json",
+      "bytes": 389,
+      "sha256": "a29458c54b2bc7b7a23a41f7ef7c5382278907d29f33b980f7167c229781b6e7",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Paralana/processed/Paralana_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Paralana/raw/Paralana.mat",
+      "bytes": 169337,
+      "sha256": "c7c9299b9d1e8d49b8befae2e762f819da62eb2061252813b9df17ab0aea4cff",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Paralana/raw/Paralana.mat",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Paralana/sources.json",
+      "bytes": 249,
+      "sha256": "4e9f691dee94785dbf838e59be7a726bff7cbdf890de05751152db174d0f5314",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Paralana/sources.json",
+      "delivery": "git"
+    },
+    {
       "path": "data/QTMSaltonSea/processed/processed_salton_sea.csv",
       "bytes": 4146280,
       "sha256": "97a68c7811e61d1f600a3e1bec44084b745fc7060269f56501a29fcff893499a",
@@ -18652,6 +19310,146 @@
       "sha256": "01fdda7bd621a7c30dcbf3f1570490e6c3261321f19632d68fe4888c9d607ab6",
       "source_path": "/root/autodl-tmp/em_eqf/data/QTMSanJacinto/raw/san_jacinto.csv",
       "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_Colfax/processed/Raton_Colfax_eq_processed.csv",
+      "bytes": 4769880,
+      "sha256": "c6c21af349ad74d0929af3614efd52562586cd646f28cb3510ab0e73cc021107",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_Colfax/processed/Raton_Colfax_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_Colfax/processed/Raton_Colfax_inj_by_well.csv",
+      "bytes": 18841,
+      "sha256": "06b7f08677544024c31fe7ac6ac5563226f27f6a8f7132836b17ec3474314ae2",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_Colfax/processed/Raton_Colfax_inj_by_well.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_Colfax/processed/Raton_Colfax_inj_processed.csv",
+      "bytes": 6293,
+      "sha256": "99318b5511afd7ed5a561054e4787e6aa99da32e4f6560999233b3b252273584",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_Colfax/processed/Raton_Colfax_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_Colfax/processed/Raton_Colfax_summary.json",
+      "bytes": 717,
+      "sha256": "0ccca091e92b08e3044f951f3159f51fedd7104bdd4eea518e8d26ef102198ec",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_Colfax/processed/Raton_Colfax_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Raton_Colfax/sources.json",
+      "bytes": 510,
+      "sha256": "4828a57cb8f417ab26ff8a24cb184217dc2e0a705b7abef58ee804a0ecd736a3",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_Colfax/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Raton_Inputs/raw/Raton_UpdatedInjection_BAU.csv",
+      "bytes": 111415,
+      "sha256": "82329f2dfba00579343d51aa3003da15a951c20252a932dbf73a1636c77986c3",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_Inputs/raw/Raton_UpdatedInjection_BAU.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_Inputs/raw/catalog_all_up_mag.pf",
+      "bytes": 16463432,
+      "sha256": "f6b7c9367135e129eae44b173252860cdbbaf6af41a3f9d5ebfd99e77f1ecfa3",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_Inputs/raw/catalog_all_up_mag.pf",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_Inputs/sources.json",
+      "bytes": 934,
+      "sha256": "6591977b05131b263d726c0ff979cd6bd421305a25d2b2b517989236ee5da7d2",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_Inputs/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Raton_LasAnimas/processed/Raton_LasAnimas_eq_processed.csv",
+      "bytes": 1350210,
+      "sha256": "3844a1642fbf5570384d6bfbfa9fb1c438ea8b6b1b64152bbf782632b6154ff2",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_LasAnimas/processed/Raton_LasAnimas_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_LasAnimas/processed/Raton_LasAnimas_inj_by_well.csv",
+      "bytes": 53381,
+      "sha256": "dad560b334da3db659332f397352e585e05ee12b110756cbf51e071cadd54b81",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_LasAnimas/processed/Raton_LasAnimas_inj_by_well.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_LasAnimas/processed/Raton_LasAnimas_inj_processed.csv",
+      "bytes": 6453,
+      "sha256": "ce852ed7fda2a9b8b5ced8723371a0c51d7736e181c0cc054ee30451cf64d4c3",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_LasAnimas/processed/Raton_LasAnimas_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Raton_LasAnimas/processed/Raton_LasAnimas_summary.json",
+      "bytes": 719,
+      "sha256": "a34d76c6f2fbbadcb8d27a282298fcc112ac00ddca58266a9a5038ad269ce948",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_LasAnimas/processed/Raton_LasAnimas_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Raton_LasAnimas/sources.json",
+      "bytes": 762,
+      "sha256": "df3c11a8960243a149082167201b0bf22784392502eca1c8f23e7a3b1d16fb93",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Raton_LasAnimas/sources.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Rotokawa/processed/Rotokawa_eq_processed.csv",
+      "bytes": 1941560,
+      "sha256": "a1a86e6c20e9d0e6b9a8728e8b2dd776e002ef580d8c743d003be59703ffae15",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Rotokawa/processed/Rotokawa_eq_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Rotokawa/processed/Rotokawa_inj_processed.csv",
+      "bytes": 3898305,
+      "sha256": "226fa8e9ebddf7fbfff2ddfc39c1c1a4336122e38eb21714b6bc892095e7b806",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Rotokawa/processed/Rotokawa_inj_processed.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Rotokawa/processed/Rotokawa_observation_windows.csv",
+      "bytes": 72,
+      "sha256": "0fd4a4ecdae5d601827bbdf63a2cd7893f33e4b6dc3a66e5e3a4cf6cb829463b",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Rotokawa/processed/Rotokawa_observation_windows.csv",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Rotokawa/processed/Rotokawa_summary.json",
+      "bytes": 193,
+      "sha256": "52fae93e68c58c814a606a1fc7a7acec0538ad603451408968659d137d3c50ec",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Rotokawa/processed/Rotokawa_summary.json",
+      "delivery": "git"
+    },
+    {
+      "path": "data/Rotokawa/raw/Rotokawa_catalog.xml",
+      "bytes": 606382133,
+      "sha256": "e868a531c7c8c0141f28e0ac2546ce23abdb2670d6084658324cc2ef33c6630b",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Rotokawa/raw/Rotokawa_catalog.xml",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Rotokawa/raw/Rotokawa_wells_data.xlsx",
+      "bytes": 2603675,
+      "sha256": "242277c4fd07de09da49400b3d683d43fe5b909efc6893c8e8e57f8950874cdd",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Rotokawa/raw/Rotokawa_wells_data.xlsx",
+      "delivery": "git_lfs"
+    },
+    {
+      "path": "data/Rotokawa/sources.json",
+      "bytes": 371,
+      "sha256": "115b78fe5465f53ecf4317654cd29d1a4bfe1413fdda19df70708f7a538f79ba",
+      "source_path": "/root/autodl-tmp/em_eqf/data/Rotokawa/sources.json",
+      "delivery": "git"
     },
     {
       "path": "data/SCEDC/processed/processed_scedc.csv",
@@ -20702,34 +21500,6 @@
       "bytes": 998,
       "sha256": "9265da3b0047e3ca627f327461eb6ee910be6f4dd3ff9f907883a2d955cc598d",
       "source_path": "/root/autodl-tmp/em_eqf/data/Texas_Southern_Delaware/sources.json",
-      "delivery": "git"
-    },
-    {
-      "path": "data/Tony_Creek/processed/Tony_Creek_eq_processed.csv",
-      "bytes": 1764249,
-      "sha256": "0e548fac9a8e6ed0e3a1ac5726dcc7058ab2986c351eba897c601c4133949462",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Tony_Creek/processed/Tony_Creek_eq_processed.csv",
-      "delivery": "git_lfs"
-    },
-    {
-      "path": "data/Tony_Creek/processed/Tony_Creek_summary.json",
-      "bytes": 268,
-      "sha256": "946f9642e3884e7650b6a9b0575e9f965c3d4d19f3f58d0de15d26c4ccf2c3c4",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Tony_Creek/processed/Tony_Creek_summary.json",
-      "delivery": "git"
-    },
-    {
-      "path": "data/Tony_Creek/raw/Catalog_JGR.xlsx",
-      "bytes": 1349734,
-      "sha256": "dd3e0b46efa342acf50302366235c20437319e29023f7b30d701c892152ae8bb",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Tony_Creek/raw/Catalog_JGR.xlsx",
-      "delivery": "git_lfs"
-    },
-    {
-      "path": "data/Tony_Creek/sources.json",
-      "bytes": 919,
-      "sha256": "ce21037511ef1f0184cfad4d87b07de25f087ac64ff5faba908109bf07d805e4",
-      "source_path": "/root/autodl-tmp/em_eqf/data/Tony_Creek/sources.json",
       "delivery": "git"
     },
     {
