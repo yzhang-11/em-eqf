@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/RyanJamesSchultz/CAPugl",
+  "revision": "7780d5ad9328f9e2771bcc08aff94896d448daef",
+  "files": {
+    "GTS_HF2.mat": "affbb063eb861f92b445662701419004157177bc21d7af6451ccae3424af5cce",
+    "GTS_HF3.mat": "288d6ad680cf32c308e17ffe1f0ca8fbb11efb50209929b93b539e74aa1eaffc",
+    "GTS_HF5.mat": "ea111a3a9598a01860ef66b1e5b9ac2f0429e05a5b01cd8ed415b70542819afb",
+    "GTS_HF6.mat": "d6d8bc754bd060e6014c207353272bef8cab69cc252a5e96e53910a3b3f810b1",
+    "GTS_HF8.mat": "23f52ecf28f1ad227164faf50ed0fb923645268506341925753373f388a090ae",
+    "GTS_HS1.mat": "19b275764a4ec603fb77a74bc7708b01e3cc2e6b0ca20cf05ce2bbefeb23ebf9",
+    "GTS_HS2.mat": "3c633b8462b3ad3b8055a03c6f08165d25f92afcb4b87198d0abc8acaf1527f6",
+    "GTS_HS3.mat": "70d34b29e1e5ebfedc28e056076a8a85cf1144a4591e0013db799c2d73716d70",
+    "GTS_HS4.mat": "83f93c8cc75d25108d1db13327e1eed618cdc452a0dcd17f1d403134eb6f1d42",
+    "GTS_HS5.mat": "89776210539f50a1c1bbdab94b26c9967ad34bde1b527389c127aedd639f228c",
+    "GTS_HS8.mat": "d489fe9abb0e41db0b241b050f898dccfd809f3a0d6d4d85863908ce61e2446a"
+  }
+}

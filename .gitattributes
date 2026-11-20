@@ -7,27 +7,30 @@ experiments/**/runs/** filter=lfs diff=lfs merge=lfs -text
 notebooks/metrics/** filter=lfs diff=lfs merge=lfs -text
 data/ChinaArray/raw/ChinaArrary.csv filter=lfs diff=lfs merge=lfs -text
 /.history filter=lfs diff=lfs merge=lfs -text
-
 # Large source snapshots belong in LFS, not the Git object history.
 data/**/*.zip filter=lfs diff=lfs merge=lfs -text
 data/**/*.catalog filter=lfs diff=lfs merge=lfs -text
 data/**/*.parquet filter=lfs diff=lfs merge=lfs -text
-
 # Portable external source snapshots; generated caches are excluded from the bundle.
 /data/external_sources.tar.gz filter=lfs diff=lfs merge=lfs -text
-
 # Keep the published waveform listing byte-stable on Windows checkouts.
 data/EGSCollab_E1/raw/waveform_inventory.json text eol=lf
-
 # Preserve byte-exact observational snapshots used for source checksums.
 /data/Aspo_HRL2015/raw/* -text
-/data/KNMI_Induced/raw/* -text
 /data/Paradox_Valley/raw/* -text
 /data/Aspo_HRL2015/raw/*.tar.gz filter=lfs diff=lfs merge=lfs -text
-/data/KNMI_Induced/raw/*.xml.gz filter=lfs diff=lfs merge=lfs -text
-/data/Tony_Creek/raw/*.xlsx filter=lfs diff=lfs merge=lfs -text
-/data/Lacq_SISLACQ2021/raw/*.txt -text
 /data/US_Disposal_Inputs/raw/*.xls filter=lfs diff=lfs merge=lfs -text
 /data/US_Disposal_Inputs/raw/*.xlsx filter=lfs diff=lfs merge=lfs -text
 /data/US_Disposal_Inputs/raw/*.json filter=lfs diff=lfs merge=lfs -text
 /data/TexNet_Disposal_Inputs/raw/*.json filter=lfs diff=lfs merge=lfs -text
+data/Rotokawa/raw/*.xml filter=lfs diff=lfs merge=lfs -text
+data/Grimsel_ISC/raw/*.mat filter=lfs diff=lfs merge=lfs -text
+data/Paralana/raw/*.mat filter=lfs diff=lfs merge=lfs -text
+data/Musreau_Lake/raw/*.mat filter=lfs diff=lfs merge=lfs -text
+data/Oklahoma_Template_Inputs/raw/*.xlsx filter=lfs diff=lfs merge=lfs -text
+data/Rotokawa/raw/*.xlsx filter=lfs diff=lfs merge=lfs -text
+data/HFTS1_Sugg/raw/*.xlsm filter=lfs diff=lfs merge=lfs -text
+data/Raton_Inputs/raw/*.pf filter=lfs diff=lfs merge=lfs -text
+experiments/revision/injection_usability/*.parquet filter=lfs diff=lfs merge=lfs -text
+experiments/revision/injection_usability/*.pdf filter=lfs diff=lfs merge=lfs -text
+experiments/revision/injection_usability/reconciled/*.zip filter=lfs diff=lfs merge=lfs -text

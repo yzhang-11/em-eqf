@@ -1,0 +1,19 @@
+{
+  "dataset": "Oklahoma_WestCentral",
+  "counties": [
+    "Kingfisher",
+    "Blaine",
+    "Canadian",
+    "Grady",
+    "Caddo",
+    "McClain",
+    "Dewey",
+    "Custer",
+    "Washita",
+    "Beckham",
+    "Roger Mills"
+  ],
+  "earthquake_manifest": "../US_Disposal_Inputs/sources.json",
+  "water_manifest": "../Oklahoma_Template_Inputs/sources.json",
+  "note": "OGS archive catalog, 2015-2023, available reviewed/status-unspecified historical entries. Keep events only in counties with at least one unambiguous metered saltwater disposal well report that month. Includes background and potentially HF-related events."
+}

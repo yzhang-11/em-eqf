@@ -1,0 +1,14 @@
+{
+  "dataset": "Raton_Colfax",
+  "shared_manifest": "../Raton_Inputs/sources.json",
+  "wells": [
+    "VPR A 007",
+    "VPR A 042",
+    "VPR A 182",
+    "VPR A 500",
+    "VPR B 027",
+    "VPR D 025",
+    "VPR E 099"
+  ],
+  "selection": "Raton study catalog latitude >=37.02 for Las Animas or <=36.98 for Colfax. Intervening strip omitted. Retrospective well rates in m3/day through May 2022. San Pablo 11-4 omitted pending independent geographic match. These two regional series share one sedimentary basin."
+}

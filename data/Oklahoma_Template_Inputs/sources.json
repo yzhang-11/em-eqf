@@ -1,0 +1,85 @@
+{
+  "files": [
+    {
+      "file": "ok_template.csv",
+      "url": "https://media.springernature.com/full/springer-static/esm/art%3A10.1007%2Fs10950-019-09864-9/MediaObjects/10950_2019_9864_MOESM2_ESM.csv",
+      "sha256": "e0d4692e9aedf6f328d1b9aea83af0b6d93ef4d7cb5b19114082354b80ab702f"
+    },
+    {
+      "file": "uic2011.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2011-uic-injection-volumes.xlsx",
+      "sha256": "2f923352b2d131fb85e2ab1e8f25aef64ed0930121b8ea799277dc635718d5bd"
+    },
+    {
+      "file": "uic2012.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2012-uic-injection-volumes.xlsx",
+      "sha256": "2cb6e3e3088c222d777b751c0ac39638b028f763e0e6fec7f14e85f6e3fedbab"
+    },
+    {
+      "file": "uic2013.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2013-uic-injection-volumes.xlsx",
+      "sha256": "d5bcc834066946ebbb60967a3654c37780db597bf3320f530af0fe39aef697ee"
+    },
+    {
+      "file": "uic2014.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2014-uic-injection-volumes.xlsx",
+      "sha256": "a5e1661a25f482abdbd5b3107859bb62a330a8a2e4fb7ce27d354f1de5533af7"
+    },
+    {
+      "file": "uic2015.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2015-uic-injection-volumes.xlsx",
+      "sha256": "02e42fc7b58e58bd694f16b05625d7e1cf27efc349c17e3405d2ffcc6ece9430"
+    },
+    {
+      "file": "uic2016.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2016-uic-injection-volumes.xlsx",
+      "sha256": "1af628eb095c598942d6376f6b35f205a999c88037f2b0a1dc14ede5e405300d"
+    },
+    {
+      "file": "uic2017.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2017-uic-injection-volumes.xlsx",
+      "sha256": "60642e6338306bcf55b51ba863a815fff54e823d19fe16e6771d14e0fd24ae87"
+    },
+    {
+      "file": "uic2018.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2018-uic-injection-volumes.xlsx",
+      "sha256": "16333772d8609b681367466d0a41775fda9930d2fd44b828fada707587679782"
+    },
+    {
+      "file": "uic2019.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2019-uic-injection-volumes.xlsx",
+      "sha256": "f5ffb085c82ad41316ae4aa97cf4505ef9862e9dfcf9b83ca156334982ad85e6"
+    },
+    {
+      "file": "uic2020.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2020-uic-injection-volumes.xlsx",
+      "sha256": "bd5ff6a9f9c93d4806595c13707b4fae58a67da1ac5cf2da44f375f3d1a271e8"
+    },
+    {
+      "file": "uic2021.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2021-uic-injection-volumes.xlsx",
+      "sha256": "6500917df32769106f8cb309cde3c56376714651f97f5ba27fcdb88817220694"
+    },
+    {
+      "file": "uic2022.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2022-uic-injection-volumes.xlsx",
+      "sha256": "cd71464f2f9d69ceeaa0f8551acd6e8561fd02789022fdf0979d2adb8e97d4e8"
+    },
+    {
+      "file": "uic2023.xlsx",
+      "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/2023-uic-injection-volumes.xlsx",
+      "sha256": "71f2779c52d94951a6adbdc3d77f69dd24d58bb6b5acb0bfbe2f2fb93f73220c"
+    }
+  ],
+  "regions": [
+    "Oklahoma_Lincoln",
+    "Oklahoma_Oklahoma",
+    "Oklahoma_Woodward",
+    "Oklahoma_EastCentral",
+    "Oklahoma_WestCentral"
+  ],
+  "references": [
+    "https://doi.org/10.1007/s10950-019-09864-9",
+    "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html"
+  ]
+}

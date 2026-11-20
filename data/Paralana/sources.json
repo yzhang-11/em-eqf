@@ -1,0 +1,8 @@
+{
+  "sources": [
+    "https://github.com/RyanJamesSchultz/ORACLE/blob/9e59a42a6c19e4712533ad15e17275ee5bae7448/Matlab/data/Paralana.mat"
+  ],
+  "sha256": {
+    "Paralana.mat": "c7c9299b9d1e8d49b8befae2e762f819da62eb2061252813b9df17ab0aea4cff"
+  }
+}

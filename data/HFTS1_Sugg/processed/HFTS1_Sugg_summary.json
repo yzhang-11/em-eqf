@@ -1,0 +1,14 @@
+{
+  "paired": 93042,
+  "train_mc": -2.25,
+  "counts": {
+    "test": 8425,
+    "train": 41528,
+    "validation": 10177
+  },
+  "wells": 8,
+  "volume_records": 28,
+  "units": "US gallons; cubic metres per traced stage group",
+  "clock": "Earthquake local origin plus source UTC offset and fractional seconds. Group-level hydraulic volumes have day-resolution dates.",
+  "scope": "First stimulation, Final solutions only. Campaign observed during selected stages; inter-stage gaps have unknown monitoring exposure."
+}

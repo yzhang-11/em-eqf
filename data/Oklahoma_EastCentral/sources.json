@@ -1,0 +1,6 @@
+{
+  "dataset": "Oklahoma_EastCentral",
+  "shared_manifest": "../Oklahoma_Template_Inputs/sources.json",
+  "region": "Seminole, Pottawatomie, Okfuskee, Oklahoma",
+  "selection": "Epicenter and metered saltwater disposal wells inside county polygon. Template-based coordinates can repeat. Regional association does not establish individual-event causation. Monthly totals cover only the selected reporting wells."
+}

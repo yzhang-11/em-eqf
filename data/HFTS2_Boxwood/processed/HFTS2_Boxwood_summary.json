@@ -1,0 +1,14 @@
+{
+  "paired": 27134,
+  "train_mc": -2.15,
+  "counts": {
+    "test": 1240,
+    "train": 8803,
+    "validation": 1518
+  },
+  "wells": 3,
+  "water_volume_records": 3,
+  "events_with_slurry_reading": 25546,
+  "tied_or_duplicate_rows_excluded": 20,
+  "scope": "Final multiwell misfit-filtered catalog. Independent base-water volumes are available at job resolution only. Slurry and pressure channels are sampled at detected events; they must not be used to predict that same event or treated as continuous telemetry."
+}

@@ -1,0 +1,11 @@
+{
+  "paired": 14295,
+  "mc": 0.25000000000000133,
+  "counts": {
+    "test": 1186,
+    "train": 5801,
+    "validation": 1102
+  },
+  "wells": 4,
+  "source": "https://github.com/RyanJamesSchultz/MusreauLake/tree/d4f940e206b5b992d083fb7f3a3b0133addcd5ce"
+}

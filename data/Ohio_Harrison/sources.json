@@ -1,0 +1,22 @@
+{
+  "dataset": "Ohio_Harrison",
+  "files": [
+    {
+      "file": "HamiltonOH.txt",
+      "sha256": "88f7f71fb7b3e66ebd5cab45cc6199b9b55dac772c1d6804e0bc5733c9a24f33",
+      "url": "https://zenodo.org/records/20050620/files/HamiltonOH.txt"
+    },
+    {
+      "file": "RyserOH.txt",
+      "sha256": "73b65aad343dd1f927ea65a2ec8024fd86abdb598a50f4f5aa90bf7f4192dc70",
+      "url": "https://zenodo.org/records/20050620/files/RyserOH.txt"
+    },
+    {
+      "file": "harrison_fracfocus.csv",
+      "sha256": "0c59fbcc570f2f13d7ddac0c0977069d0b60ba40be0defdad6f796bd316c2b75",
+      "source": "https://storage.googleapis.com/open-ff-common/repos/current_repo/pickles/disclosures.parquet",
+      "snapshot_sha256": "952a5684b609828ef86a441e2732b8b3572aa2c81e3c5595253a161d5d410637",
+      "selection": "State=Ohio, County=Harrison, WellName contains Ryser or Hamilton, case-insensitive. Source FracFocus disclosures via Open-FF. Raw disclosure IDs retained."
+    }
+  ]
+}

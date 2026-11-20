@@ -1,0 +1,11 @@
+{
+  "paired": 11836,
+  "train_mc": -2.25,
+  "counts": {
+    "test": 1439,
+    "train": 5156,
+    "validation": 967
+  },
+  "hydraulic_rows": 299307,
+  "tied_event_timestamps": 1
+}

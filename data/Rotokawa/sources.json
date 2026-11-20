@@ -1,0 +1,11 @@
+{
+  "sources": [
+    "https://doi.org/10.17605/OSF.IO/C2M6U",
+    "https://doi.org/10.5281/zenodo.7592213",
+    "https://doi.org/10.1029/2022JB025952"
+  ],
+  "sha256": {
+    "Rotokawa_catalog.xml": "e868a531c7c8c0141f28e0ac2546ce23abdb2670d6084658324cc2ef33c6630b",
+    "Rotokawa_wells_data.xlsx": "242277c4fd07de09da49400b3d683d43fe5b909efc6893c8e8e57f8950874cdd"
+  }
+}

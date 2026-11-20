@@ -138,7 +138,7 @@ def delaware():
     return "Texas_Southern_Delaware", eq, x, "M"
 
 
-def save_region(name, eq, reports, frequency, min_training_events=0):
+def save_region(name, eq, reports, frequency, min_training_events=0, timezone="America/Chicago"):
     report = reports[["well_id", "source_date", "volume_bbl"]].copy()
     report.source_date = pd.to_datetime(report.source_date).dt.normalize()
     if report.well_id.isna().any() or report.source_date.isna().any():
@@ -153,15 +153,15 @@ def save_region(name, eq, reports, frequency, min_training_events=0):
     inj = pd.DataFrame({"reported_volume_bbl": total.sum(min_count=1), "reporting_wells": total.count(),
                         "listed_wells": total.size()}).reset_index()
     end = inj.source_date + (pd.offsets.MonthBegin(1) if frequency == "M" else pd.Timedelta(days=1))
-    start_utc = inj.source_date.dt.tz_localize("America/Chicago").dt.tz_convert("UTC")
+    start_utc = inj.source_date.dt.tz_localize(timezone).dt.tz_convert("UTC")
     inj["period_end_exclusive"] = end.dt.strftime("%Y-%m-%d")
     # Earliest possible use of a retrospective volume; subsequent filing delays are unknown.
-    inj["time_iso"] = end.dt.tz_localize("America/Chicago").dt.tz_convert("UTC")
+    inj["time_iso"] = end.dt.tz_localize(timezone).dt.tz_convert("UTC")
     minutes = (inj.time_iso - start_utc).dt.total_seconds() / 60
     inj["inj_rate_m3_min"] = inj.reported_volume_bbl * BARREL_M3 / minutes
     period = "%Y-%m" if frequency == "M" else "%Y-%m-%d"
     eq = eq.copy()
-    eq["injection_period"] = eq.time_iso.dt.tz_convert("America/Chicago").dt.strftime(period)
+    eq["injection_period"] = eq.time_iso.dt.tz_convert(timezone).dt.strftime(period)
     available = inj.loc[inj.reporting_wells.gt(0), "source_date"].dt.strftime(period)
     paired = eq.loc[eq.injection_period.isin(available) & np.isfinite(eq.magnitude)].copy()
     if paired.event_id.isna().any() or paired.event_id.duplicated().any() or paired.time_iso.isna().any():

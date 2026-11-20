@@ -1,0 +1,12 @@
+{
+  "paired": 6072,
+  "train_mc": -1.05,
+  "counts": {
+    "test": 719,
+    "train": 2663,
+    "validation": 789
+  },
+  "wells": 12,
+  "job_records": 12,
+  "note": "Base-water volume per disclosed job. Job end is day-resolution. Retrospective total; public filing can lag completion. Preserve pad windows; do not assign per-event well locations or infer stage rates."
+}
