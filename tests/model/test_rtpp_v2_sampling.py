@@ -215,6 +215,41 @@ def test_build_sample_batch_uses_absolute_arrival_times():
     assert torch.equal(batch.to_list()[0].arrival_times, torch.tensor([11.0]))
 
 
+@pytest.mark.parametrize("background_wins", [False, True])
+def test_first_sample_encodes_full_event_gap(monkeypatch, background_wins):
+    class FixedTrigger:
+        def sample_conditional(self, lower_bound):
+            assert lower_bound.item() == 2.0
+            return torch.tensor([[2.75 if background_wins else 2.5]])
+
+        def sample(self):
+            return torch.tensor([[0.25]])
+
+    class FixedBackground(torch.nn.Module):
+        def sample_nhpp_inverse(self, batch_size, *, t0, dt):
+            assert batch_size == 1
+            assert t0.item() >= 10.0
+            return dt.clamp_max(0.5)
+
+    model = _make_rtpp_v2(bg_model=FixedBackground() if background_wins else None)
+    model.eval()
+    history = src.data.Sequence(torch.tensor([8.0, 2.0]), mag=torch.tensor([2.0]))
+    encoded = []
+    encode_time = model.encode_time
+
+    def record_time(gap):
+        encoded.append(gap.item())
+        return encode_time(gap)
+
+    monkeypatch.setattr(model, "encode_time", record_time)
+    monkeypatch.setattr(model, "get_inter_time_dist", lambda context: FixedTrigger())
+    (sample,) = model.sample(batch_size=1, duration=1.0, past_seq=history, return_sequences=True)
+
+    assert sample.arrival_times.tolist() == [10.5, 10.75]
+    assert sample.inter_times.tolist() == [0.5, 0.25, 0.25]
+    assert encoded[:2] == [2.5, 0.25]
+
+
 def test_sample_accepts_an_empty_history_sequence():
     torch.manual_seed(3)
     model = _make_rtpp_v2()

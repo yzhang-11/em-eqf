@@ -428,7 +428,6 @@ class RecurrentTPPSamplingMixin:
             )
             if isinstance(next_inter_times, tuple):
                 next_inter_times = next_inter_times[0]
-            time_remaining = None
             next_inter_times[~active_mask, 0] = 0.0
 
             # Exact zero means the sampler cannot advance this path. Positive
@@ -474,7 +473,13 @@ class RecurrentTPPSamplingMixin:
             event_mask = active_mask & ~zero_no_progress_mask
             inter_time_list.append(next_inter_times)
 
-            rnn_input_list = [self.encode_time(next_inter_times)]
+            # The forecast clock starts at the boundary; the RNN clock starts
+            # at the previous event (or the history origin for an empty history).
+            event_gaps = next_inter_times
+            if time_remaining is not None:
+                event_gaps = event_gaps + time_remaining
+                time_remaining = None
+            rnn_input_list = [self.encode_time(event_gaps)]
             if use_magnitude:
                 if b_sampling == "model":
                     mag_context = current_state
