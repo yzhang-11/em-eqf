@@ -4,6 +4,7 @@ from torch.distributions import Categorical
 from torch.distributions import MixtureSameFamily as TorchMixtureSameFamily
 
 from .distribution import Distribution
+from .weibull import Weibull
 
 
 class MixtureSameFamily(TorchMixtureSameFamily, Distribution):
@@ -32,57 +33,40 @@ class MixtureSameFamily(TorchMixtureSameFamily, Distribution):
             gather_dim = sample_len + batch_len
             es = self.event_shape
 
-            # Since we know that the sample x > lower_bound, we have to adjust the
-            # mixing probabilities as p(z_i = k) * Pr(x >= lower_bound | z_i = k)
-            # mixture samples [n, B]
-            mix_probs = self.mixture_distribution.probs
-            log_survival = self.component_distribution.log_survival(lower_bound)
-            conditional_mix_probs = mix_probs * log_survival.exp()
-            eps = torch.finfo(conditional_mix_probs.dtype).eps
+            # p(k | T > a) is proportional to pi_k * S_k(a). Use the original
+            # categorical parameter: converting zero probabilities to logits in
+            # PyTorch clamps them, and converting extreme logits to probs loses them.
+            prior = self.mixture_distribution
+            if prior._param is prior.logits:
+                log_prior = prior.logits.double()
+            else:
+                log_prior = prior.probs.double().log()
+            valid_prior = torch.isfinite(log_prior)
+            log_prior = log_prior.masked_fill(~valid_prior, -torch.inf)
+            log_prior = torch.where(valid_prior.any(dim=-1, keepdim=True), log_prior, 0.0)
+            bound = torch.as_tensor(lower_bound, device=log_prior.device)
+            if bound.ndim and bound.shape == self.batch_shape:
+                bound = self._pad(bound)
 
-            conditional_mix_probs = torch.nan_to_num(
-                conditional_mix_probs, nan=0.0, posinf=0.0, neginf=0.0
+            components = self.component_distribution
+            supported = torch.isfinite(log_prior)
+            if isinstance(components, Weibull):
+                log_sf = components.relative_log_survival(bound, supported)
+            else:
+                log_sf = components.log_survival(torch.atleast_1d(bound.double()))
+            logits = (log_prior + log_sf).masked_fill(
+                ~supported | ~torch.isfinite(log_sf), -torch.inf
             )
-            conditional_mix_probs = conditional_mix_probs.clamp_min(0.0)
-            probs_sum = conditional_mix_probs.sum(dim=-1, keepdim=True)
-
-            fallback_probs = torch.nan_to_num(
-                mix_probs, nan=0.0, posinf=0.0, neginf=0.0
-            ).clamp_min(0.0)
-            fallback_sum = fallback_probs.sum(dim=-1, keepdim=True)
-            num_components = fallback_probs.size(-1)
-            uniform_probs = torch.full_like(
-                fallback_probs, 1.0 / max(1, num_components)
+            # Preserve the existing fallback for components with no defined conditional law.
+            logits = torch.where(
+                torch.isfinite(logits).any(dim=-1, keepdim=True), logits, log_prior
             )
-            fallback_probs = torch.where(
-                fallback_sum > 0,
-                fallback_probs / fallback_sum.clamp_min(eps),
-                uniform_probs,
-            )
-
-            conditional_mix_probs = torch.where(
-                probs_sum > 0,
-                conditional_mix_probs / probs_sum.clamp_min(eps),
-                fallback_probs,
-            )
-            conditional_mix_probs = torch.nan_to_num(
-                conditional_mix_probs,
-                nan=1.0 / max(1, num_components),
-                posinf=1.0 / max(1, num_components),
-                neginf=0.0,
-            ).clamp_min(0.0)
-            final_sum = conditional_mix_probs.sum(dim=-1, keepdim=True)
-            conditional_mix_probs = torch.where(
-                final_sum > 0,
-                conditional_mix_probs / final_sum.clamp_min(eps),
-                uniform_probs,
-            )
-            mix_sample = Categorical(probs=conditional_mix_probs).sample(sample_shape)
+            mix_sample = Categorical(logits=logits).sample(sample_shape)
             mix_shape = mix_sample.shape  # [n, B]
 
             # component samples [n, B, k, E] n: number of samples, B: batch size, k: number of components, E: event shape
             comp_samples = self.component_distribution.sample_conditional(
-                lower_bound, sample_shape
+                bound, sample_shape
             )
 
             # Gather along the k dimension

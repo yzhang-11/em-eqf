@@ -41,13 +41,25 @@ class Weibull(Distribution):
         samples = (z * self.scale.reciprocal() + self.eps).pow(self.shape.reciprocal())
         return samples
 
+    def _log_cumulative_hazard(self, bound):
+        return self.scale.double().log() + self.shape.double() * bound.double().clamp_min(0).log()
+
+    def relative_log_survival(self, bound, supported):
+        """Log survival relative to the best surviving supported mixture component."""
+        log_h = self._log_cumulative_hazard(bound)
+        valid = supported & ~torch.isnan(log_h)
+        best = log_h.masked_fill(~valid, torch.inf).amin(dim=-1, keepdim=True)
+        # H - H_min = H * (1 - exp(log H_min - log H)). Equal hazards
+        # have zero difference, including at a zero conditioning time.
+        log_fraction = (-torch.expm1(best - log_h)).log()
+        return torch.where(log_h == best, 0.0, -(log_h + log_fraction).exp())
+
     def sample_conditional(self, lower_bound, sample_shape=torch.Size()):
-        shape = torch.Size(sample_shape) + self.batch_shape
-        u = torch.empty(
-            shape, device=self.scale.device, dtype=self.scale.dtype
-        ).uniform_()
-        survival = self.log_survival(lower_bound).exp()
-        u = u * survival
-        return (-u.log() * self.scale.reciprocal() + self.eps).pow(
-            self.shape.reciprocal()
-        )
+        bound = torch.as_tensor(lower_bound, device=self.scale.device)
+        batch_shape = torch.broadcast_shapes(bound.shape, self.batch_shape)
+        noise = self.scale.new_empty(torch.Size(sample_shape) + batch_shape).exponential_()
+
+        # H(T) = H(a) + E. Invert in log space so H(a) need not fit in a float.
+        log_h_total = torch.logaddexp(self._log_cumulative_hazard(bound), noise.double().log())
+        total = ((log_h_total - self.scale.double().log()) / self.shape.double()).exp()
+        return torch.maximum(total, bound).to(torch.result_type(self.scale, bound))
