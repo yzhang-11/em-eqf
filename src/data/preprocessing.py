@@ -69,8 +69,8 @@ def process_synthetic_catlog(dat_file):
     return df
 
 def load_and_filter_catalog(base_dir, Mc):
-    raw_dir = os.path.join(base_dir, 'raw')
-    csv_files = [f for f in os.listdir(raw_dir) if f.endswith('.csv')]
+    source_dir = Path(base_dir) / 'raw'
+    csv_files = [f for f in os.listdir(source_dir) if f.endswith('.csv')]
     logger.info("CSV files found: %s", csv_files)
 
     if len(csv_files) == 1:
@@ -82,9 +82,13 @@ def load_and_filter_catalog(base_dir, Mc):
         chosen_file = processed_files[0]
         logger.info("Multiple CSV files found. Using processed file: %s", chosen_file)
     else:
-        raise ValueError("No CSV files found in the 'raw' directory.")
-    
-    source_path = Path(raw_dir) / chosen_file
+        # Some catalogs keep the original source format in raw/ and the CSV in processed/.
+        source_dir = Path(base_dir) / "processed"
+        chosen_file = f"processed_{Path(base_dir).name.lower()}.csv"
+        if not (source_dir / chosen_file).is_file():
+            raise ValueError("No raw CSV or matching processed catalog found.")
+
+    source_path = source_dir / chosen_file
     with source_path.open("rb") as source:
         digest = hashlib.sha256()
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -196,6 +200,26 @@ def _infer_start_ts_from_df(df):
 
 def process_recast_catalog(csv_file, metadata_file):
     import torch
+
+    raw_path = Path(csv_file)
+    if raw_path.name == "scedc_1981_2019.catalog":
+        from tempfile import TemporaryDirectory
+        from src.catalogs.scedc import read_scedc_records, select_scedc_earthquakes
+
+        raw = select_scedc_earthquakes(read_scedc_records(raw_path))
+        events = raw.loc[raw["magnitude"] > 2.0].sort_values("date_time", kind="stable")
+        df = events.rename(columns={"magnitude": "Magnitude", "latitude": "Latitude",
+                                    "longitude": "Longitude", "depth": "Depth", "date_time": "ts"})
+        df["t"] = (df["ts"] - pd.Timestamp("1981-01-01")) / pd.Timedelta(days=1)
+        df["dt"] = df["t"].diff().fillna(0.0)
+        df = df[["t", "Magnitude", "Latitude", "Longitude", "Depth", "dt", "ts"]].reset_index(drop=True)
+        output = raw_path.parent.parent / "processed" / "processed_scedc.csv"
+        output.parent.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=output.parent) as tmp:
+            temporary = Path(tmp) / output.name
+            df.to_csv(temporary, index=False)
+            temporary.replace(output)
+        return df
 
     resolved_csv = _resolve_recast_csv_path(csv_file)
     df = pd.read_csv(resolved_csv)

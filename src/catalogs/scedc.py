@@ -15,6 +15,7 @@ from ..utils.catalog_utils import train_val_test_split_sequence
 from src.utils.catalog_pathing import (
     build_hashed_catalog_root,
     refresh_cached_metadata,
+    resolve_dataset_data_dir,
     to_serializable_ts,
 )
 
@@ -36,6 +37,20 @@ COL_NAMES = [
     "NGRM",
 ]
 
+def read_scedc_records(source, usecols=None):
+    """Read SCEDC event rows, including the first row after each commented header."""
+    frame = pd.read_csv(source, sep=r"\s+", header=None, names=COL_NAMES,
+                        usecols=usecols, comment="#", index_col=False)
+    # Adding the clock as a duration also accepts times whose seconds reach 60.
+    frame["date_time"] = pd.to_datetime(frame["date"]) + pd.to_timedelta(frame["time"])
+    return frame
+
+
+def select_scedc_earthquakes(frame):
+    """Keep earthquake events of every reported magnitude type."""
+    return frame.loc[frame["ET"].eq("eq")]
+
+
 @Catalog.register(name="SCEDC-Standard")
 class SCEDC(Catalog):
     url = "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/"
@@ -50,6 +65,7 @@ class SCEDC(Catalog):
         test_start_ts: pd.Timestamp = pd.Timestamp("2014-01-01"),
     ):
         self.catalog_file = None if catalog_file is None else Path(catalog_file).resolve()
+        self.raw_catalog = resolve_dataset_data_dir(root_dir) / "raw" / "scedc_1981_2019.catalog"
         start_ts = pd.Timestamp("1981-01-01")
         end_ts = pd.Timestamp("2020-01-01")
         if train_start_ts is None:
@@ -65,9 +81,15 @@ class SCEDC(Catalog):
             "val_start_ts": to_serializable_ts(val_start_ts),
             "test_start_ts": to_serializable_ts(test_start_ts),
         }
+        # Explicit CSVs without ET are already-selected inputs supplied by the caller.
+        if self.catalog_file is None or "ET" in pd.read_csv(self.catalog_file, nrows=0).columns:
+            catalog_cfg["event_type_filter"] = "ET == eq"
         if self.catalog_file is not None:
             catalog_cfg["source_sha256"] = hashlib.sha256(self.catalog_file.read_bytes()).hexdigest()
             catalog_cfg["threshold_operator"] = ">="
+        elif self.raw_catalog.is_file():
+            catalog_cfg["source_sha256"] = hashlib.sha256(self.raw_catalog.read_bytes()).hexdigest()
+            catalog_cfg["threshold_operator"] = ">"
         self.root_dir = build_hashed_catalog_root(root_dir, catalog_cfg, migrate_legacy=False)
         metadata = {
             "name": f"SCEDC",
@@ -112,42 +134,39 @@ class SCEDC(Catalog):
     def required_files(self):
         return ["full_sequence.pt", "metadata.pt"]
 
-    def generate_catalog(self):
-        logger.info("Downloading...")
+    def _annual_sources(self):
+        if self.raw_catalog.is_file():
+            logger.info("Reading SCEDC catalog from %s", self.raw_catalog)
+            yield self.raw_catalog
+            return
 
+        logger.info("Downloading SCEDC annual catalogs from %s", self.url)
+        proxies = None
+        for year in range(self.metadata["start_ts"].year, self.metadata["end_ts"].year):
+            url = f"{self.url}{year}.catalog"
+            try:
+                response = requests.get(url=url, proxies=proxies, timeout=(10, 60))
+            except requests.exceptions.ProxyError:
+                if proxies is not None:
+                    raise
+                logger.warning("SCEDC proxy unavailable. Retrying the annual catalogs directly.")
+                proxies = {"https": None, "http": None, "all": None}
+                response = requests.get(url=url, proxies=proxies, timeout=(10, 60))
+            yield io.BytesIO(response.content)
+
+    def generate_catalog(self):
         if self.catalog_file is not None:
             raw_df = pd.read_csv(self.catalog_file)
             raw_df["date_time"] = pd.to_datetime(raw_df["ts"], format="mixed")
         else:
-            raw_df = []
-
-            year_range = range(
-                self.metadata["start_ts"].year,
-                self.metadata["end_ts"].year,
+            raw_df = pd.concat(
+                (read_scedc_records(source) for source in self._annual_sources()),
+                ignore_index=True,
             )
 
-            for iyear in year_range:
-                stream = requests.get(url="{}{}.catalog".format(self.url, iyear)).content
-
-                raw_df.append(
-                    pd.read_csv(
-                        io.StringIO(stream.decode("utf-8")),
-                        sep=r"\s+",
-                        header=None,  # The column header is already excluded by comment="#".
-                        names=COL_NAMES,
-                        comment="#",
-                        index_col=False,
-                    )
-                )
-
-            raw_df = pd.concat(raw_df, ignore_index=True)
-
-            # workaround to deal with seconds going up to 60.0
-            raw_df["date_time"] = pd.to_datetime(raw_df["date"]) + pd.to_timedelta(
-                raw_df["time"]
-            )
-
-        raw_df.sort_values(by=["date_time"], kind="stable", inplace=True)
+        if "ET" in raw_df.columns:
+            raw_df = select_scedc_earthquakes(raw_df)
+        raw_df = raw_df.sort_values(by=["date_time"], kind="stable")
         keep = (raw_df["magnitude"] >= self.metadata["mag_completeness"] if self.catalog_file is not None
                 else raw_df["magnitude"] > self.metadata["mag_completeness"])
         subset_df = raw_df.loc[keep]

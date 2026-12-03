@@ -1,0 +1,299 @@
+{
+  "downloaded_utc": "2026-12-03T09:25:55.734180+00:00",
+  "raw_events": 731096,
+  "raw_sha256": "b66d9dd017a7d846e4378452cddf71f598d288e9b2df0f8f6790d72820df36ec",
+  "years": [
+    {
+      "year": 1981,
+      "events": 10684,
+      "sha256": "1ada55766b7b22af55dff2660c7b259f9c1b29eff1504b2683acb50bad4787c0",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1981.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1982,
+      "events": 14027,
+      "sha256": "8c8ff154dc2f8620237374186d67bdf12c4b3d43a5c9d40ebb635308363dca92",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1982.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1983,
+      "events": 14464,
+      "sha256": "052d216312bbac72f1c6fa463d9ff912b87537314e9b1e2b864c98c7eaef3eec",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1983.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1984,
+      "events": 17889,
+      "sha256": "b36a10ee83a6166ba43023e68204751670a83e1e5f8f8b209b8e44f964eeb715",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1984.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1985,
+      "events": 18847,
+      "sha256": "8f024ea9b346a71d83d3c2a042b3bccb03d9ee15a736f21e7f81231483c37e62",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1985.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1986,
+      "events": 17072,
+      "sha256": "f5d6e40ed8e9af1f1a5f3147cb8e6026fa87097e0878b89ba12fa97629cc5802",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1986.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1987,
+      "events": 13576,
+      "sha256": "0288e460d825efa18fbca478ad562fcc4091d20c49cf639185a2b4c8c8656fa3",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1987.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1988,
+      "events": 11069,
+      "sha256": "54f3654fa1c658b57510cd9afff1cc6f9afa654503261a6aa22d80a6547af23d",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1988.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1989,
+      "events": 11567,
+      "sha256": "ac2c0f4ae8147af806b3130c546a1a15f5c3249c526d45ccb061872493cc8a74",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1989.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1990,
+      "events": 11238,
+      "sha256": "200dddac31b35c0e3dabf76ef483a83f275c2a10affde3f08a05be5ae9fe37d2",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1990.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1991,
+      "events": 10092,
+      "sha256": "db4d3b5dfbc089583d81c65555b076a5285ee6fde1c04b582c2d4fb21b2879b5",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1991.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1992,
+      "events": 51433,
+      "sha256": "5a55e462415cb59fd0f2aca71a6fdb9a63ac2046d71f93d459c57760b7d98c43",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1992.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1993,
+      "events": 22013,
+      "sha256": "11362c5e1b66082e48e863bfde25d2ba4efc26785874c317d56ae45f24969d12",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1993.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1994,
+      "events": 28254,
+      "sha256": "f48db4aaa1e653a04a5bd342c7301e84f31d146855d64f95bb259c215c31650e",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1994.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1995,
+      "events": 24989,
+      "sha256": "993059e624bf09a697cc50bbc588a4c123bf6c4919fd771b322b183fbdc97c7a",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1995.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1996,
+      "events": 19874,
+      "sha256": "0f18caea4ff65fe436b4ddba3f51c6ad82a01f235135bfa48b00bd6c9b0cf8c7",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1996.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1997,
+      "events": 15320,
+      "sha256": "cf2d96a5d9b133911d94c186dfcfb31996d5d832114e01973ec5c5362d25cf57",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1997.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1998,
+      "events": 13555,
+      "sha256": "12bba1161943159ac2dce86416cb03083ca500097d6f9e9321e95caebc2e5c3f",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1998.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 1999,
+      "events": 21379,
+      "sha256": "4afa9859861ae0e75ad100e436c22e6c446f61bb46e54a040f85f8395fbc6fbb",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/1999.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2000,
+      "events": 20374,
+      "sha256": "99ab84d084709d5dcf2bde8dca944f4465ca8705e37e06de4789d114c978a9c6",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2000.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2001,
+      "events": 18115,
+      "sha256": "9744f85516699b6dcceb3fca602351c561f30f9754166ee99625ba6944409d41",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2001.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2002,
+      "events": 11857,
+      "sha256": "8ef6ad232d5e2a85da4d4f5d8dfd362765c822e359a926cc8eae5f29cecc8d5f",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2002.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2003,
+      "events": 11546,
+      "sha256": "3be78cab1fb0d7b7238d7f84608aa54eda6c3a2f114a96bb33f12abc1b8462e9",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2003.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2004,
+      "events": 12258,
+      "sha256": "7fd9b0279c73db7fc22b84449a9a65af36f0f4434f1a0d857028bae778c3715c",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2004.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2005,
+      "events": 13205,
+      "sha256": "9adbe6b701b44b58c7323c96ce23d59300c6d7ee1edd6bae3aa3848105877ebf",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2005.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2006,
+      "events": 11195,
+      "sha256": "aeb75fbd95c20176736062744a60d97487f15d4b07114c58db84b663faba5dba",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2006.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2007,
+      "events": 11484,
+      "sha256": "2c49a282b24e7ee3d5b35d377f54f72675e8185e98bc5e7b23ccb52a933ba04f",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2007.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2008,
+      "events": 14058,
+      "sha256": "252665a2dd75c50a7619d163043518b53a80c01f21c659ccd8c3a58e5f449626",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2008.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2009,
+      "events": 16731,
+      "sha256": "5fdf2f1971060f3582b2636069bf8a3833b59b021a2ecb60dffd5408708669b7",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2009.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2010,
+      "events": 41959,
+      "sha256": "dca7369f16ed3763ae1eb0c6f430963c5d2c820e4e44813193e0d4dc0d6f9603",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2010.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2011,
+      "events": 15565,
+      "sha256": "e42ae7df64c3aad68ae1850d63210e021110c2fc1f248d1ec58686891907cb35",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2011.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2012,
+      "events": 17162,
+      "sha256": "189018e8f874b1a515cccfd37f4c36d35d47ea79dffb9c8e833afa6218e08485",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2012.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2013,
+      "events": 18544,
+      "sha256": "d7f75d1a83f0c6ae8bee42f22514e515769d20ad8e8ebd1e1408a1ee5918dcd3",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2013.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2014,
+      "events": 14429,
+      "sha256": "d706bc1fc1368914b3401d1723aaf26c6d5d4443b109bded4dfded795642e96e",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2014.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2015,
+      "events": 15587,
+      "sha256": "93b2d811143ca75c87a1e96b6aaf778cfde50248edb9b957c2cdd4d2b8589288",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2015.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2016,
+      "events": 16029,
+      "sha256": "cbd6fbbec5265d3885c010110bdf76e54118d9f599e34801df7c64c6e63c3d4b",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2016.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2017,
+      "events": 16344,
+      "sha256": "912c84f31fd062450fc5269293b751edbfbeded15419dcfa5e0359808dfe000d",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2017.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2018,
+      "events": 20730,
+      "sha256": "c5165bfc0e712985c0cbec4176740113380ca2b7f27be07edc69c72102efdbb9",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2018.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    },
+    {
+      "year": 2019,
+      "events": 66582,
+      "sha256": "c8dea366dba9eb099c58189110fc935ffa2cee35208e2cea854d9a2bd5bc2426",
+      "url": "https://service.scedc.caltech.edu/ftp/catalogs/SCEC_DC/2019.catalog",
+      "last_modified": "Thu, 03 Dec 2026 03:15:01 GMT"
+    }
+  ],
+  "processed_events": 118769,
+  "processed_sha256": "a863d721aa13d3ba2689ce0597379c0fa7ff5defc697aa09e39f046cfb4d174b",
+  "threshold": "magnitude > 2.0",
+  "event_type_filter": "ET == eq",
+  "annual_header": "comment lines ignored; all event rows retained",
+  "first_rows_above_threshold": 4,
+  "first_time": "1981-01-01 01:49:29.230000",
+  "last_time": "2019-12-31 17:06:30.580000",
+  "splits": {
+    "history": 9791,
+    "train": 73513,
+    "val": 22733,
+    "test": 12732
+  },
+  "magnitude_type_filter": null,
+  "magnitude_type_n_processed": 668,
+  "earthquake_events_all_magnitudes": 692780,
+  "quarry_blast_events_all_magnitudes": 38316,
+  "magnitude_type_n_earthquakes_all_magnitudes": 37455
+}
