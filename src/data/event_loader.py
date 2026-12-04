@@ -1,3 +1,4 @@
+from functools import partial
 import logging
 import random
 import numpy as np
@@ -229,12 +230,12 @@ def pad_1d_sequences(insts, PAD):
     return np.stack(padded_batch)
 
 
-def collate_fn(instances):
+def collate_fn(instances, *, dtype=torch.float32):
     sample_tuples, target_values = zip(*instances)
     padded_samples = [pad_1d_sequences(sample, PAD=PAD) for sample in zip(*sample_tuples)]
     padded_samples = np.array(padded_samples)
-    padded_samples = torch.tensor(padded_samples, dtype=torch.float32).permute(1, 2, 0)
-    padded_targets = torch.tensor(target_values, dtype=torch.float32)
+    padded_samples = torch.tensor(padded_samples, dtype=dtype).permute(1, 2, 0)
+    padded_targets = torch.tensor(target_values, dtype=dtype)
     return padded_samples, padded_targets
 
 
@@ -268,6 +269,7 @@ def get_dataloader(
     pin_memory: bool = True,
     seed: int | None = None,
     persistent_workers: bool = False,
+    dtype=torch.float32,
 ):
     if task_type == 'classification':
         pos_count, neg_count = count_pos_neg(dataset)
@@ -311,7 +313,7 @@ def get_dataloader(
         num_workers=int(num_workers),
         pin_memory=bool(pin_memory),
         batch_size=batch_size,
-        collate_fn=collate_fn,
+        collate_fn=partial(collate_fn, dtype=dtype),
         shuffle=shuffle,
         sampler=sampler,
         worker_init_fn=_seed_worker if seed is not None else None,

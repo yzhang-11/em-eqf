@@ -83,8 +83,8 @@ def save_checkpoint(path, model, optimizer, scheduler, epoch, best_val_loss, *, 
         {
             "epoch": epoch,
             "model_state_dict": model.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
-            "scheduler_state_dict": scheduler.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict() if optimizer is not None else None,
+            "scheduler_state_dict": scheduler.state_dict() if scheduler is not None else None,
             "best_val_loss": best_val_loss,
             "early_stopping_state": early_stopping.state_dict() if early_stopping is not None else None,
         },
@@ -96,8 +96,10 @@ def save_checkpoint(path, model, optimizer, scheduler, epoch, best_val_loss, *, 
 def load_checkpoint(path, model, optimizer, scheduler, device):
     checkpoint = torch.load(path, map_location=device)
     model.load_state_dict(checkpoint["model_state_dict"])
-    optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
-    scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+    if optimizer is not None:
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+    if scheduler is not None:
+        scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
     return checkpoint
 
 
@@ -185,12 +187,14 @@ def train_and_save(
                 device,
             )
 
-            step_scheduler(scheduler, event="epoch", val_loss=val_loss)
+            if scheduler is not None:
+                step_scheduler(scheduler, event="epoch", val_loss=val_loss)
 
             if writer:
                 writer.add_scalar("Loss/train", train_loss, epoch)
                 writer.add_scalar("Loss/val", val_loss, epoch)
-                writer.add_scalar("LR", optimizer.param_groups[0]["lr"], epoch)
+                if optimizer is not None:
+                    writer.add_scalar("LR", optimizer.param_groups[0]["lr"], epoch)
                 for key, value in train_metrics.items():
                     writer.add_scalar(f"Metric/train/{key}", value, epoch)
                 for key, value in val_metrics.items():

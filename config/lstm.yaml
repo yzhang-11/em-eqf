@@ -46,18 +46,21 @@ Mag_elaps:
 - 6
 - 6.5
 - 7
-t_elaps_mode: global
+t_elaps_mode: window
 telaps_nan_strategy: high_sentinel
-change_rate_twindow_mode: fixed
+change_rate_twindow_mode: effective
 Twindow: 360
 Tfore: 180
 dt: 10
-context_len: 0
+context_len: 1
 dMag: 0.1
 split_by_time: true
-lstm_feature_mode: external_sliding
-label_norm_mode: legacy_minmax
+lstm_feature_mode: inner_sliding
+lstm_split_mode: aligned_outer
+label_norm_mode: fixed_range
 time_step: 5
+feature_window: 320
+feature_step: 10
 feature_cols:
 - Num
 - Mag_max

@@ -1,6 +1,13 @@
 from .registry import ModelBuilder
 
 
+@ModelBuilder.register("reg_baselines")
+class RegressionBaselinesBuilder(ModelBuilder):
+    def __call__(self, args, device):
+        from src.models.regression_baselines import RegressionBaselines
+        return RegressionBaselines(args).to(device)
+
+
 @ModelBuilder.register("reg_attnpl")
 class RegressorAttnPlBuilder(ModelBuilder):
     def __call__(self, args, device):

@@ -3,7 +3,23 @@ import os
 import numpy as np
 from tqdm import tqdm
 from src.utils.metrics import regression_metrics, log_metrics, plot_regression_scatter, plot_regression_series
+from src.data.preparation_modules.common import _resolve_subset_base_indices
+from src.models.regression_baselines import RegressionBaselines
 from .trainer import step_scheduler
+
+def _score_predictions(model, targets, predictions, **options):
+    if getattr(model, 'baseline_method', None) == 'all':
+        return {f'{name}/{key}': value
+                for name, column in zip(model.names, predictions.T)
+                for key, value in regression_metrics(targets, column, **options).items()}
+    return regression_metrics(targets, predictions, **options)
+
+
+def _loss_target(model, y, pred):
+    if getattr(model, 'baseline_method', None) == 'all':
+        return y[:, None].expand_as(pred)
+    return y
+
 
 def train(
     data_loader,
@@ -16,6 +32,13 @@ def train(
     ema_model=None,
     max_grad_norm=3.0,
 ):
+    if isinstance(model, RegressionBaselines):
+        dataset = get_root_dataset(data_loader)
+        indices = _resolve_subset_base_indices(data_loader.dataset)
+        last_target_end = dataset.forecast_origins[indices].max() + model.horizon
+        model.fit(np.asarray(dataset.labels)[indices], last_target_end)
+        return validate(data_loader, model, criterion, device)
+
     model.train()
     total_loss = 0
     all_node_preds = []  
@@ -80,7 +103,7 @@ def validate(data_loader, model, criterion, device):
         for batch, (x, y) in enumerate(tqdm(data_loader, desc="Validating")):
             x, y = x.to(device), y.to(device)
             pred = model(x)
-            loss = criterion(pred, y)
+            loss = criterion(pred, _loss_target(model, y, pred))
             val_loss += loss.item()
 
             all_node_preds.extend(pred.cpu().detach().numpy())
@@ -89,7 +112,7 @@ def validate(data_loader, model, criterion, device):
     all_node_preds = np.array(all_node_preds)
     all_node_targets = np.array(all_node_targets)
 
-    metrics = regression_metrics(all_node_targets, all_node_preds,include_dtw=False, include_rank=False)
+    metrics = _score_predictions(model, all_node_targets, all_node_preds, include_dtw=False, include_rank=False)
     log_metrics(metrics, prefix="Validation")
 
     avg_val_loss = val_loss / len(data_loader)
@@ -108,7 +131,7 @@ def test(data_loader, model, criterion, device, save_dir=None):
         for batch, (x, y) in enumerate(tqdm(data_loader, desc="Testing")):
             x, y = x.to(device), y.to(device)
             pred = model(x)
-            loss = criterion(pred, y)
+            loss = criterion(pred, _loss_target(model, y, pred))
             test_loss += loss.item()
 
             # Collect all predictions and targets
@@ -124,10 +147,34 @@ def test(data_loader, model, criterion, device, save_dir=None):
     # Calculate evaluation metrics)
     physical_targets = np.asarray(dataset.inverse_normalize_label(all_node_targets))
     physical_predictions = np.asarray(dataset.inverse_normalize_label(all_node_preds))
-    metrics = regression_metrics(physical_targets, physical_predictions)
+    def test_scores(targets, predictions):
+        scores = _score_predictions(model, targets, predictions)
+        if isinstance(model, RegressionBaselines):
+            # Undefined correlations of constant forecasts are null in the JSON report.
+            return {k: v if np.isfinite(v) else None for k, v in scores.items()}
+        return scores
+
+    metrics = test_scores(physical_targets, physical_predictions)
+    output = dict(target=physical_targets, prediction=physical_predictions)
+    if isinstance(model, RegressionBaselines):
+        indices = _resolve_subset_base_indices(data_loader.dataset)
+        origins = dataset.forecast_origins[indices]
+        if np.any(np.diff(origins) <= 0) or model.training_target_end.item() > origins[0]:
+            raise ValueError("Baseline evaluation requires chronological test origins after completed training targets")
+        names = model.names if model.baseline_method == 'all' else [model.baseline_method]
+        keep = []
+        next_origin = -np.inf
+        for i, origin in enumerate(origins):
+            if origin >= next_origin:
+                keep.append(i)
+                next_origin = origin + model.horizon
+        output.update(origin_day=origins, baseline_names=np.asarray(names), nonoverlap_indices=keep)
+        metrics['n'] = len(origins)
+        metrics['nonoverlap'] = {
+            'n': len(keep), **test_scores(physical_targets[keep], physical_predictions[keep]),
+        }
     if save_dir:
-        np.savez_compressed(os.path.join(save_dir, 'predictions_test.npz'),
-                            target=physical_targets, prediction=physical_predictions)
+        np.savez_compressed(os.path.join(save_dir, 'predictions_test.npz'), **output)
     log_metrics(metrics, prefix="Test")
     avg_test_loss = test_loss / len(data_loader)
 
@@ -178,5 +225,13 @@ def visualize_results(model, train_loader, val_loader, test_loader, device, save
     os.makedirs(save_dir, exist_ok=True)
     data_dict = get_data_dict([train_loader, val_loader, test_loader], model, device)
 
-    plot_regression_scatter(data_dict, save_path=os.path.join(save_dir, "regression_scatter.png"))
-    plot_regression_series(data_dict, save_path=os.path.join(save_dir, "regression_series.png"))
+    def plot_split_predictions(series, suffix=""):
+        plot_regression_scatter(series, save_path=os.path.join(save_dir, f"regression_scatter{suffix}.png"))
+        plot_regression_series(series, save_path=os.path.join(save_dir, f"regression_series{suffix}.png"))
+
+    if getattr(model, 'baseline_method', None) == 'all':
+        for i, name in enumerate(model.names):
+            series = {split: (target, prediction[:, i]) for split, (target, prediction) in data_dict.items()}
+            plot_split_predictions(series, f"_{name}")
+    else:
+        plot_split_predictions(data_dict)

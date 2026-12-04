@@ -8,6 +8,7 @@ import torch
 
 from config import config_loader
 from src.models.builders import ModelBuilder
+from src.models.regression_baselines import RegressionBaselines
 from src.utils.file_utils import create_save_dir, find_latest_model_path
 from src.utils.logging_utils import setup_logging
 from src.utils.utils import set_seed
@@ -37,6 +38,8 @@ def build_parser():
         help="Which checkpoint to use in test mode (best, last, or epoch)",
     )
     parser.add_argument("--ckpt_epoch", type=int, default=None, help="Epoch number to load when --ckpt_select epoch")
+    parser.add_argument("--baseline_method", choices=("all", *RegressionBaselines.names),
+                        help="Select the reg_baselines output(s) for this run")
     parser.add_argument("--threshold", type=float, default=None, help="If provided, use this threshold for classification test (overrides checkpoint)")
     parser.add_argument("--no_val_threshold", action="store_true", default=False, help="Do not use threshold stored in checkpoint val_metrics")
     parser.add_argument("--optuna_trials", type=int, default=None, help="Override number of Optuna trials")
@@ -81,6 +84,10 @@ def parse_and_prepare_runtime(argv=None):
     args = config_loader.load_args_from_yaml(args_cli.config)
     assert args.model.lower() == args_cli.model.lower(), "Model name in config must match command line argument"
     args.model = args.model.lower()
+    if args_cli.baseline_method is not None:
+        if args.model != "reg_baselines":
+            parser.error("--baseline_method applies to --model reg_baselines")
+        args.baseline_method = args_cli.baseline_method
     torch.autograd.set_detect_anomaly(bool(getattr(args, "detect_anomaly", False)))
 
     seed = getattr(args, "seed", 0)

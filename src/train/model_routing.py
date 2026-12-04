@@ -16,6 +16,7 @@ CLASSIFIER_MODELS = {
 }
 
 REGRESSOR_MODELS = {
+    "reg_baselines",
     "regressor",
     "lstm",
     "lstm_legacy",

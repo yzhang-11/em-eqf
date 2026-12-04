@@ -282,7 +282,12 @@ def regression_metrics(
     R2 = float(1 - SS_res / SS_tot) if SS_tot != 0 else np.nan
 
     # PearsonR
+    def has_variation(a, b):
+        return a.size > 1 and np.ptp(a) > 0 and np.ptp(b) > 0
+
     def _pearson(a, b):
+        if not has_variation(a, b):
+            return np.nan
         r = np.corrcoef(a, b)[0, 1]
         return float(r)
 
@@ -313,8 +318,8 @@ def regression_metrics(
 
     # Include rank metrics if requested
     if include_rank and _HAS_SCIPY:
-        SpearmanR = float(spearmanr(y_true, y_pred).statistic)
-        SpearmanR_diff = float(spearmanr(dy_true, dy_pred).statistic) if dy_true.size > 0 else np.nan
+        SpearmanR = float(spearmanr(y_true, y_pred).statistic) if has_variation(y_true, y_pred) else np.nan
+        SpearmanR_diff = float(spearmanr(dy_true, dy_pred).statistic) if has_variation(dy_true, dy_pred) else np.nan
         results["SpearmanR"] = SpearmanR
         results["SpearmanR_diff"] = SpearmanR_diff
 

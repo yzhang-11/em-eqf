@@ -421,6 +421,9 @@ def setup_config(args, device, train_dataloader=None, checkpoint=None, restore_w
     # ------------------------------------------------------------------
     # Optimizer param groups
     # ------------------------------------------------------------------
+    if args.model == "reg_baselines":
+        return model, criterion, None, None, args
+
     trainable_params = [
         (name, param) for name, param in model.named_parameters()
         if param.requires_grad

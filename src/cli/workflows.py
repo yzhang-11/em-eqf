@@ -76,7 +76,14 @@ def run_train(args_cli, args, device):
 def run_test(args_cli, args, device):
     checkpoint_path = build_test_checkpoint_path(args_cli, args.save_dir)
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    baseline_method = getattr(args, "baseline_method", "all")
     args = config_setup.load_args_from_checkpoint(args, checkpoint)
+    output_dir = args.save_dir
+    if args.model == "reg_baselines":
+        args.baseline_method = baseline_method
+        if baseline_method != "all":
+            output_dir = os.path.join(args.save_dir, baseline_method)
+            os.makedirs(output_dir, exist_ok=True)
     args.minibatch_training = False
     args.load_specific_parts = None
     args.use_sampler = False
@@ -117,15 +124,15 @@ def run_test(args_cli, args, device):
             "criterion": criterion,
             "data_loader": test_loader,
             "device": device,
-            "save_dir": args.save_dir,
+            "save_dir": output_dir,
         }
         if getattr(args, "task_type", None) == "classification":
             test_kwargs["threshold"] = resolve_test_threshold(args_cli, checkpoint)
 
         test_loss, metrics = train_step.test(**test_kwargs)
         LOGGER.info("Test loss: %s", test_loss)
-        train_step.visualize_results(model, train_loader, val_loader, test_loader, device, args.save_dir)
+        train_step.visualize_results(model, train_loader, val_loader, test_loader, device, output_dir)
 
     metrics_name = build_metrics_filename(args_cli)
-    save_metrics(args.save_dir, metrics_name, metrics)
+    save_metrics(output_dir, metrics_name, metrics)
     torch.cuda.empty_cache()

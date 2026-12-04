@@ -57,6 +57,10 @@ def prepare_data(args, base_dir):
         sampler = None
 
     loader_kwargs = _loader_runtime_kwargs(args)
+    if getattr(args, "model", None) == "reg_baselines":
+        import torch
+        # Preserve catalog precision when testing membership at the persistence boundary.
+        loader_kwargs["dtype"] = torch.float64
     train_loader = loader.get_dataloader(
         train_set,
         batch_size=args.batch_size,
