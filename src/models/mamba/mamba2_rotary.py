@@ -2,6 +2,7 @@
 # ref: https://github.com/state-spaces/mamba/blob/main/mamba_ssm/modules/mamba2.py
 
 import math
+from functools import partial
 
 import torch
 import torch.nn as nn
@@ -32,6 +33,7 @@ from mamba_ssm.distributed.distributed_utils import all_reduce, reduce_scatter
 from mamba_ssm.ops.triton.ssd_combined import mamba_chunk_scan_combined
 from mamba_ssm.ops.triton.ssd_combined import mamba_split_conv1d_scan_combined
 from huggingface_hub import PyTorchModelHubMixin
+from src.models.layers.lora import LoRALinear
 from src.models.mha.rotary_embedding_time import RotaryEmbeddingTime
 
 
@@ -67,6 +69,7 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
         device=None,
         dtype=None,
         use_conv=True,
+        lora=None,
         **kwargs,
     ):
         factory_kwargs = {"device": device, "dtype": dtype}
@@ -99,8 +102,13 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
 
         # Order: [z, x, B, C, dt]
         d_in_proj = 2 * self.d_inner + 2 * self.ngroups * self.d_state + self.nheads
+        projection_cls = nn.Linear
+        if lora is not None:
+            if self.process_group is not None:
+                raise ValueError("Mamba2Rotary LoRA requires unsharded projections")
+            projection_cls = partial(LoRALinear, **lora)
         if self.process_group is None:
-            self.in_proj = nn.Linear(self.d_model, d_in_proj, bias=bias, **factory_kwargs)
+            self.in_proj = projection_cls(self.d_model, d_in_proj, bias=bias, **factory_kwargs)
         else:
             self.in_proj = ColumnParallelLinear(self.d_model, d_in_proj * self.world_size, bias=bias,
                                                 process_group=self.process_group, sequence_parallel=self.sequence_parallel,
@@ -152,7 +160,7 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
                                      group_size=self.d_ssm // ngroups, **factory_kwargs)
 
         if self.process_group is None:
-            self.out_proj = nn.Linear(self.d_inner, self.d_model, bias=bias, **factory_kwargs)
+            self.out_proj = projection_cls(self.d_inner, self.d_model, bias=bias, **factory_kwargs)
         else:
             self.out_proj = RowParallelLinear(self.d_inner * self.world_size, self.d_model, bias=bias,
                                               process_group=self.process_group, sequence_parallel=self.sequence_parallel,

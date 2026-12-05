@@ -31,6 +31,25 @@ def _to_bool(value, default=False):
     return bool(value)
 
 
+def _build_classification_criterion(criterion_name, criterion_cfg, device):
+    """Build a binary criterion, materializing tensor-valued BCE options."""
+    criterion_name = criterion_name or 'bce'
+    criterion_cfg = dict(criterion_cfg or {})
+    if criterion_name == 'bce':
+        for tensor_arg in ('weight', 'pos_weight'):
+            value = criterion_cfg.get(tensor_arg)
+            if value is not None and not torch.is_tensor(value):
+                criterion_cfg[tensor_arg] = torch.as_tensor(
+                    value,
+                    dtype=torch.float32,
+                    device=device,
+                )
+        return nn.BCEWithLogitsLoss(**criterion_cfg), criterion_name, criterion_cfg
+    if criterion_name == 'focal':
+        return FocalLossWrapper(**criterion_cfg), criterion_name, criterion_cfg
+    raise ValueError(f"Unsupported criterion_name for classification: {criterion_name}")
+
+
 def _log_name_preview(title, names, level=logging.INFO, limit=8):
     names = list(names)
     if not names:
@@ -380,14 +399,11 @@ def setup_config(args, device, train_dataloader=None, checkpoint=None, restore_w
     criterion_cfg = getattr(args, 'criterion_cfg', {})
 
     if args.task_type == "classification":
-        if criterion_name is None:
-            criterion_name = 'bce'
-        if criterion_name == 'bce':
-            criterion = nn.BCEWithLogitsLoss(**criterion_cfg)
-        elif criterion_name == 'focal':
-            criterion = FocalLossWrapper(**criterion_cfg)
-        else:
-            raise ValueError(f"Unsupported criterion_name for classification: {criterion_name}")
+        criterion, criterion_name, criterion_cfg = _build_classification_criterion(
+            criterion_name,
+            criterion_cfg,
+            device,
+        )
         logger.info("Using classification criterion: %s", criterion_name)
         logger.info("Criterion config: %s", criterion_cfg)
 

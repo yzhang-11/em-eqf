@@ -1,4 +1,6 @@
 freeze_loaded_only: false
+freeze_parts: [base_model.encoder]
+exclude_freeze_parts: [.lora_]
 model: reg_mixer_attnpl_t
 use_ema: true
 ema_decay: 0.98
@@ -22,6 +24,7 @@ mixer_model_config:
   dropout_prob: 0.1
   d_model: 64
   n_layer: 1
+  use_residual: false  # Match the pretrained TPP encoder.
   d_intermediate: 128
   input_proj_type: mlp
   input_proj_hidden: 128
@@ -32,8 +35,11 @@ mixer_model_config:
   attn_layer_idx: []
   ssm_cfg:
     layer: Mamba2Rotary
-    use_conv: true
+    use_conv: false
     rotary_emb_scale_base: 1024
+    lora:  # Adapts mixer.in_proj and mixer.out_proj.
+      rank: 8
+      alpha: 16
   attn_cfg:
     layer: MHATime
     num_heads: 4
@@ -79,15 +85,15 @@ Tfore: 180
 dt: 10
 context_len: 1
 split_by_time: true
+split_dates:
+  train_end: '2011-02-12'
+  validation_end: '2016-04-03'
+  test_end: '2021-05-24'
 features_input_keys:
 - mag
 normalize_time_by_token: true
 time_scale_base_key: tau_mean
 task_type: regression
-resume_path: ./checkpoints/mixer_tpp_20260508-182744/last_model_1.pth
-load_specific_parts:
-- base_model.encoder.input_proj
-- base_model.encoder.layers.0
-encoder_param_keywords:
-- base_model.encoder.input_proj
-- base_model.encoder.layers.0
+resume_path: ./checkpoints/mixer_tpp_20261205-122617/last_model_1.pth
+load_specific_parts: [base_model.encoder]
+encoder_param_keywords: [.lora_]

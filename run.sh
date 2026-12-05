@@ -1,9 +1,9 @@
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
-python main.py --model reg_mixer_attnpl_t --mode train
-python main.py --model clf_mixer_attnpl_t --mode train
+python main.py --model reg_mixer_attnpl_t --mode test --checkpoint experiments/reg_mixer_pretrain_sources_6_seeds/runs/reg_pre_pre_azdx_minus_b_seed_0
+python main.py --model clf_mixer_attnpl_t --mode test
 python main.py --model mixer_tpp --mode test --checkpoint  checkpoints/mixer_tpp_20260205-110204
 python main.py --model classifier --mode train
-python main.py --model clf_attnpl_t --mode train
+python main.py --model clf_attnpl_t --mode test
 python main.py --model classifier_se --mode train
 python main.py --model classifier_stm --mode train
 python main.py --model classifier_tm_s --mode train
@@ -23,7 +23,7 @@ python main.py --model mhp --mode train
 python main.py --model mixer_tpp --mode test --checkpoint checkpoints/mixer_tpp_20260205-110204
 python main.py --model thp_deltat --mode train
 python main.py --model clf_tm_cv_attnpl_t --mode train
-python main.py --model reg_mixer_attnpl_t --mode test --checkpoint experiments/reg_mixer_ablation_5_seeds/runs/reg_ab_minus_pretrain_seed_4
+python main.py --model reg_mixer_attnpl_t --mode test --checkpoint experiments/mtpp/regression/mixer_ablation_fixed_dates_6_seeds/runs/reg_ab_minus_pretrain_seed_4
 python main.py --model lstm --mode test --checkpoint ./checkpoints/lstm_20250906-152053
 python main.py --model oracle --mode test
 
@@ -51,9 +51,8 @@ python scripts/summarize/summarize_reg_mixer_attnpl_grid.py --exp_dir experiment
 
 
 python scripts/run/run_reg_mixer_attnpl_grid.py --exp_config config/experiments/reg_mixer_attnpl_grid.yaml
-run_reg_mixer_attnpl_grid.py --exp_config config/experiments/reg_mixer_attnpl_grid.yaml  python scripts/
 
-python scripts/summarize/summarize_reg_mixer_attnpl_grid.py --exp_dir experiments/reg_mixer_ablation_5_seeds --best_metric rmse --best_mode min --ckpt_select last
+python scripts/summarize/summarize_reg_mixer_attnpl_grid.py --exp_dir experiments/mtpp/regression/mixer_ablation_fixed_dates_6_seeds --best_metric rmse --best_mode min --ckpt_select last
 
 python scripts/run/run_reg_mixer_attnpl_t_optuna_profiles.py --profiles auto --optuna_trials 20 --out_dir /root/autodl-tmp/em_eqf/experiments/reg_mixer_attnpl_t_optuna_profiles --run_name
 run_$(date +%Y%m%d-%H%M%S)

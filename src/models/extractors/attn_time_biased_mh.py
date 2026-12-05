@@ -12,7 +12,7 @@ class TimeAwareAttnPoolMH(nn.Module):
                  d_model: int,
                  d_hidden: int,
                  t_dim: int = 16,
-                 bias_type: str = "linear",     # "linear" or "log"
+                 bias_type: str | None = "linear",  # None or "none" disables the additive time bias
                  alpha0: float = 10.0,          # only for "log"
                  n_heads: int = 4,
                  agg: str = "concat",           # "concat" or "mean"
@@ -27,7 +27,9 @@ class TimeAwareAttnPoolMH(nn.Module):
         self.d_model = d_model
         self.d_hidden = d_hidden
         self.t_dim = t_dim
-        self.bias_type = bias_type
+        self.bias_type = None if bias_type in ("none", "None") else bias_type
+        if self.bias_type not in (None, "linear", "log"):
+            raise ValueError(f"Unknown bias_type: {bias_type}")
         self.n_heads = n_heads
         self.agg = agg
 
@@ -43,13 +45,11 @@ class TimeAwareAttnPoolMH(nn.Module):
         self.W = nn.Linear(d_model, n_heads * d_hidden)
         self.v = nn.Parameter(torch.randn(n_heads, d_hidden))
         self.b = nn.Parameter(torch.zeros(n_heads, d_hidden))
-        self.g = nn.Parameter(torch.zeros(n_heads))
-        if bias_type == "log":
+        self.g = nn.Parameter(torch.zeros(n_heads)) if self.bias_type is not None else None
+        if self.bias_type == "log":
             self.log_alpha = nn.Parameter(torch.log(torch.full((n_heads,), alpha0)))
-        elif bias_type == "linear":
-            self.register_parameter("log_alpha", None)
         else:
-            raise ValueError(f"Unknown bias_type: {bias_type}")
+            self.register_parameter("log_alpha", None)
 
         pooled_dim = d_model if self.agg == "mean" else (n_heads * d_model)
         if self.fuse_mode in ("add", "concat", "gate") and self.use_ln:
@@ -133,14 +133,12 @@ class TimeAwareAttnPoolMH(nn.Module):
         content = torch.einsum('blhd,hd->blh', proj, self.v)    # [B,L,H]
 
         # time-biased attention
-        if self.bias_type == "linear":
-            phi = self._time_bias(t, mask)                        # [B,L]
-            bias = (phi.unsqueeze(-1) * self.g.view(1, 1, H))     # [B,L,H]
-        else:  # "log"
-            phi_h = self._time_bias(t, mask)                      # [B,L,H]
-            bias = phi_h * self.g.view(1, 1, H)                   # [B,L,H]
-
-        e = content + bias                                        # [B,L,H]
+        e = content
+        if self.bias_type is not None:
+            phi = self._time_bias(t, mask)
+            if self.bias_type == "linear":
+                phi = phi.unsqueeze(-1)                           # [B,L,1]
+            e = content + phi * self.g.view(1, 1, H)              # [B,L,H]
         e_h = e.transpose(1, 2)                                   # [B,H,L]
         alpha = self._masked_softmax(e_h, mask, dim=-1)           # [B,H,L]
 

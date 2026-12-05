@@ -38,3 +38,57 @@ def test_resolve_magnitude_bounds_defaults():
     mag_min, mag_max = resolve_magnitude_bounds(args)
     assert np.isclose(mag_min, 3.0)
     assert np.isclose(mag_max, 9.0)
+
+
+@pytest.fixture
+def event_dataset():
+    import pandas as pd
+    from src.data.event_loader import EventDataset, construct_samples_list
+
+    origins = [10., 20., 30.]
+    df = pd.DataFrame(dict(t=[np.nextafter(5., 0.), 5., 10., 15., 20., 29., 30.],
+                           Magnitude=[8., 4., 6., 3.4, 5., 3.1, 9.],
+                           Latitude=0., Longitude=0., Depth=1., dt=0.))
+    _, arrays = construct_samples_list(df, df, Mc=3, Mf=4, Twindow=9, Tfore=5, t_array=origins)
+
+    def dataset():
+        return EventDataset(arrays, Mf=4, task_type='regression', forecast_origins=origins)
+
+    return dataset
+
+
+def test_persistence_residual_uses_training_stats_and_decodes_by_window(event_dataset):
+    data = event_dataset()
+    stats = data.use_persistence_residual([0, 1], horizon=5, lookback=9)
+    assert stats == pytest.approx(dict(mean=.75, scale=1.25, fallback=5.5))
+    z, past = np.array(data.labels).T
+    np.testing.assert_allclose(z[:2], [1., -1.])
+    np.testing.assert_allclose(past, [4., 5.5, 5.5])
+    np.testing.assert_allclose(data.inverse_normalize_label(z[::-1], past[::-1]), [9., 5., 6.])
+
+    restored = event_dataset()
+    restored.use_persistence_residual([], 5, 9, stats=stats)
+    np.testing.assert_array_equal(restored.labels, data.labels)
+    assert event_dataset().use_persistence_residual([0], 5, 9)["scale"] == 1.
+
+
+@pytest.mark.parametrize("weight", [0., .1, 1.])
+def test_blend_uses_physical_peak_and_falls_back_to_direct(event_dataset, weight, tmp_path, monkeypatch):
+    import torch
+    from src.data.event_loader import collate_fn
+    from src.train import regressor_train_step as step
+
+    class ConstantDirect(torch.nn.Module):
+        def forward(self, x):
+            return x.new_full((len(x),), .5)  # 6 magnitude units
+
+    data = event_dataset()
+    loader = torch.utils.data.DataLoader(torch.utils.data.Subset(data, [2, 0, 1]), batch_size=2, collate_fn=collate_fn)
+    monkeypatch.setattr(step, "plot_regression_scatter", lambda *args, **kwargs: None)
+    monkeypatch.setattr(step, "plot_regression_series", lambda *args, **kwargs: None)
+    scores = step.evaluate_persistence_blend(ConstantDirect(), loader, loader, loader, "cpu", tmp_path, 5, 9, weight)
+    with np.load(tmp_path / "predictions_test.npz") as predictions:
+        expected = [6., 6. - 2. * weight, 6.]
+        np.testing.assert_allclose(predictions["persistence_maximum"], [np.nan, 4., np.nan])
+        np.testing.assert_allclose(predictions["prediction"], expected)
+        assert scores["MAE"] == pytest.approx(np.abs(np.array(expected) - [9., 6., 5.]).mean())

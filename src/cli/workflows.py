@@ -79,6 +79,14 @@ def run_test(args_cli, args, device):
     baseline_method = getattr(args, "baseline_method", "all")
     args = config_setup.load_args_from_checkpoint(args, checkpoint)
     output_dir = args.save_dir
+    weight = getattr(args_cli, "persistence_weight", None)
+    if weight is not None:
+        if getattr(args, "regression_target", "maximum") != "maximum" or getattr(args, "persistence_residual", False):
+            raise ValueError("--persistence_weight requires a direct maximum-magnitude checkpoint")
+        checkpoint_name = os.path.splitext(os.path.basename(checkpoint_path))[0]
+        output_dir = os.path.join(output_dir, f"{checkpoint_name}_persistence_{weight}")
+        os.makedirs(output_dir, exist_ok=True)
+        args.save_dir = output_dir
     if args.model == "reg_baselines":
         args.baseline_method = baseline_method
         if baseline_method != "all":
@@ -101,7 +109,11 @@ def run_test(args_cli, args, device):
         restore_weights=True,
     )
 
-    if args.task_type == "tpp":
+    if weight is not None:
+        metrics = train_step.evaluate_persistence_blend(
+            model, train_loader, val_loader, test_loader, device, output_dir, args.Tfore, args.Twindow, weight,
+        )
+    elif args.task_type == "tpp":
         test_nll_kwargs = {
             "reduction": getattr(args, "loss_reduction", None),
         }

@@ -4,7 +4,7 @@ import os
 
 import torch
 from omegaconf import OmegaConf
-from torch.optim.swa_utils import AveragedModel
+from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
 from .model_routing import get_train_step_module, is_tpp_family
 from .early_stopping import EarlyStopping
@@ -143,10 +143,8 @@ def train_and_save(
     val_metrics = {}
 
     if use_ema:
-        def _ema_avg_fn(ema_p, p, n):
-            return ema_p * ema_decay + p * (1.0 - ema_decay)
-
-        ema_model = AveragedModel(model, avg_fn=_ema_avg_fn).to(device)
+        # Interpolation preserves frozen floating-point weights exactly.
+        ema_model = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(ema_decay)).to(device)
         logger.info("Using EMA with decay %s", ema_decay)
     else:
         ema_model = None

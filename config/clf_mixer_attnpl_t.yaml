@@ -1,4 +1,4 @@
-resume_path: ./checkpoints/mixer_tpp_20260508-182744/last_model_1.pth
+resume_path: ./checkpoints/mixer_tpp_20261205-122617/last_model_1.pth
 load_specific_parts:
 - encoder
 freeze_loaded_only: false
@@ -75,6 +75,10 @@ Tfore: 30
 dt: 10
 context_len: 1
 split_by_time: true
+split_dates:
+  train_end: '2011-02-12'
+  validation_end: '2016-04-03'
+  test_end: '2021-05-24'
 train_subset_ratio: 1.0
 use_sampler: false
 time_order:

@@ -1,3 +1,4 @@
+import pytest
 import torch
 import torch.nn as nn
 from src.models.extractors.attn_time_biased_mh import TimeAwareAttnPoolMH
@@ -125,3 +126,16 @@ pool_cat_heads = TimeAwareAttnPoolMH(d_model=D, d_hidden=Dh, bias_type="linear",
 pooled_cat_heads = pool_cat_heads(x, mask, extra_inputs={"event_time": t},
                                   return_score=False, last_token=last_token)
 print("agg=concat + fuse=concat ->", pooled_cat_heads.shape)  # Expected [B, D]
+
+
+@pytest.mark.parametrize("bias_type", [None, "none", "None"])
+def test_no_time_bias_matches_zero_strength_linear_bias(bias_type):
+    pool = TimeAwareAttnPoolMH(D, Dh, bias_type=bias_type, n_heads=H, device=device)
+    assert pool.g is None and pool.log_alpha is None
+    pool.load_state_dict({k: v for k, v in pool_lin.state_dict().items() if k != "g"})
+
+    out, scores = pool(x, mask, {"event_time": t}, return_score=True)
+    torch.testing.assert_close(scores, alpha_lin)
+    torch.testing.assert_close(out, pooled_lin)
+    out.sum().backward()
+    assert torch.isfinite(pool.t_mlp[0].weight.grad).all()

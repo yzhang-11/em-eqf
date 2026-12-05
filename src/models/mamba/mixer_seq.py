@@ -262,8 +262,11 @@ class MixerModel(nn.Module):
             for i, layer in enumerate(self.layers)
         }
 
-    def forward(self, features=None, inference_params=None, **mixer_kwargs):
-        hidden_states = self.input_proj(features)
+    def forward(self, features=None, inference_params=None, *, inputs_embeds=None, **mixer_kwargs):
+        """Encode event features or a sequence already in the model's embedding space."""
+        if (features is None) == (inputs_embeds is None):
+            raise ValueError("Pass exactly one of features and inputs_embeds")
+        hidden_states = self.input_proj(features) if inputs_embeds is None else inputs_embeds
         hidden_states = self.dropout(hidden_states)
         residual = None
         for layer in self.layers:
@@ -411,12 +414,15 @@ class MixerModelWrapper(nn.Module):
         self.input_adapter = input_adapter 
         self.device = device
 
-    def forward(self, batch, inference_params=None):
+    def _prepare_inputs(self, batch):
         assert batch.device == self.device, f"Input tensor on {batch.device}, but model on {self.device}"
         batch = batch.to(self.device)
-        
-        inputs = self.input_adapter(batch)  
+        inputs = self.input_adapter(batch)
         inputs["features"] = inputs["features"].to(dtype=next(self.encoder.parameters()).dtype)
+        return inputs
+
+    def forward(self, batch, inference_params=None):
+        inputs = self._prepare_inputs(batch)
         out = self.encoder(**inputs, inference_params=inference_params)
         if "non_pad_mask" in inputs:
             non_pad_mask = inputs["non_pad_mask"]

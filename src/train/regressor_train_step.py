@@ -15,10 +15,22 @@ def _score_predictions(model, targets, predictions, **options):
     return regression_metrics(targets, predictions, **options)
 
 
-def _loss_target(model, y, pred):
+def _loss_target(model, y, pred, dataset):
+    if getattr(dataset, "residual_stats", None) is not None:
+        return y[:, 0]
     if getattr(model, 'baseline_method', None) == 'all':
         return y[:, None].expand_as(pred)
     return y
+
+
+def _metric_values(dataset, targets, predictions, *, physical=False):
+    if getattr(dataset, "residual_stats", None) is not None:
+        z, persistence = targets.T
+        return (dataset.inverse_normalize_label(z, persistence),
+                dataset.inverse_normalize_label(predictions, persistence))
+    if physical and hasattr(dataset, "inverse_normalize_label"):
+        return dataset.inverse_normalize_label(targets), dataset.inverse_normalize_label(predictions)
+    return targets, predictions
 
 
 def train(
@@ -32,8 +44,8 @@ def train(
     ema_model=None,
     max_grad_norm=3.0,
 ):
+    dataset = get_root_dataset(data_loader)
     if isinstance(model, RegressionBaselines):
-        dataset = get_root_dataset(data_loader)
         indices = _resolve_subset_base_indices(data_loader.dataset)
         last_target_end = dataset.forecast_origins[indices].max() + model.horizon
         model.fit(np.asarray(dataset.labels)[indices], last_target_end)
@@ -61,7 +73,7 @@ def train(
             x[:, :, 2] = x[:, :, 2] + noise * non_pad_mask
         
         pred = model(x)
-        loss = criterion(pred, y)
+        loss = criterion(pred, _loss_target(model, y, pred, dataset))
         loss = loss/accumulation_steps  
         loss.backward()
         
@@ -86,13 +98,15 @@ def train(
     all_node_targets = np.concatenate(all_node_targets, axis=0)
 
 
-    metrics = regression_metrics(all_node_targets, all_node_preds, include_dtw=False, include_rank=False)
+    metrics = regression_metrics(*_metric_values(dataset, all_node_targets, all_node_preds),
+                                 include_dtw=False, include_rank=False)
     log_metrics(metrics, prefix="Training")
     avg_train_loss = total_loss / len(data_loader)
     
     return avg_train_loss, metrics
 
 def validate(data_loader, model, criterion, device):
+    dataset = get_root_dataset(data_loader)
     model.eval()
     val_loss = 0
 
@@ -103,7 +117,7 @@ def validate(data_loader, model, criterion, device):
         for batch, (x, y) in enumerate(tqdm(data_loader, desc="Validating")):
             x, y = x.to(device), y.to(device)
             pred = model(x)
-            loss = criterion(pred, _loss_target(model, y, pred))
+            loss = criterion(pred, _loss_target(model, y, pred, dataset))
             val_loss += loss.item()
 
             all_node_preds.extend(pred.cpu().detach().numpy())
@@ -112,7 +126,8 @@ def validate(data_loader, model, criterion, device):
     all_node_preds = np.array(all_node_preds)
     all_node_targets = np.array(all_node_targets)
 
-    metrics = _score_predictions(model, all_node_targets, all_node_preds, include_dtw=False, include_rank=False)
+    metrics = _score_predictions(model, *_metric_values(dataset, all_node_targets, all_node_preds),
+                                 include_dtw=False, include_rank=False)
     log_metrics(metrics, prefix="Validation")
 
     avg_val_loss = val_loss / len(data_loader)
@@ -120,7 +135,7 @@ def validate(data_loader, model, criterion, device):
     return avg_val_loss, metrics
 
 def test(data_loader, model, criterion, device, save_dir=None):
-    
+    dataset = get_root_dataset(data_loader)
     model.eval()
     test_loss = 0
 
@@ -131,7 +146,7 @@ def test(data_loader, model, criterion, device, save_dir=None):
         for batch, (x, y) in enumerate(tqdm(data_loader, desc="Testing")):
             x, y = x.to(device), y.to(device)
             pred = model(x)
-            loss = criterion(pred, _loss_target(model, y, pred))
+            loss = criterion(pred, _loss_target(model, y, pred, dataset))
             test_loss += loss.item()
 
             # Collect all predictions and targets
@@ -143,10 +158,7 @@ def test(data_loader, model, criterion, device, save_dir=None):
     all_node_preds = np.array(all_node_preds)
     all_node_targets = np.array(all_node_targets)
 
-    dataset = get_root_dataset(data_loader)
-    # Calculate evaluation metrics)
-    physical_targets = np.asarray(dataset.inverse_normalize_label(all_node_targets))
-    physical_predictions = np.asarray(dataset.inverse_normalize_label(all_node_preds))
+    physical_targets, physical_predictions = _metric_values(dataset, all_node_targets, all_node_preds, physical=True)
     def test_scores(targets, predictions):
         scores = _score_predictions(model, targets, predictions)
         if isinstance(model, RegressionBaselines):
@@ -156,6 +168,8 @@ def test(data_loader, model, criterion, device, save_dir=None):
 
     metrics = test_scores(physical_targets, physical_predictions)
     output = dict(target=physical_targets, prediction=physical_predictions)
+    if getattr(dataset, "residual_stats", None) is not None:
+        output.update(persistence_maximum=all_node_targets[:, 1], standardized_prediction=all_node_preds)
     if isinstance(model, RegressionBaselines):
         indices = _resolve_subset_base_indices(data_loader.dataset)
         origins = dataset.forecast_origins[indices]
@@ -198,9 +212,7 @@ def collect_predictions(loader,model,device):
             preds = model(x).cpu().numpy()
             labels = y.cpu().numpy()
 
-            if hasattr(dataset, "inverse_normalize_label"):
-                preds = dataset.inverse_normalize_label(preds)
-                labels = dataset.inverse_normalize_label(labels)
+            labels, preds = _metric_values(dataset, labels, preds, physical=True)
 
             y_true.extend(labels)
             y_pred.extend(preds)
@@ -215,6 +227,29 @@ def get_data_dict(loaders, model, device):
             true, pred = collect_predictions(loader, model, device)
             data_dict[name] = (true, pred)
         return data_dict
+
+
+def evaluate_persistence_blend(model, train_loader, val_loader, test_loader, device, save_dir, horizon, lookback, weight):
+    model.eval()
+    dataset = get_root_dataset(test_loader)
+    past = dataset.persistence_maxima(horizon, lookback)
+    series = {}
+    for split, loader in (("Train", train_loader), ("Validation", val_loader), ("Test", test_loader)):
+        if not isinstance(loader.sampler, torch.utils.data.SequentialSampler) or get_root_dataset(loader) is not dataset:
+            raise ValueError("Blended predictions require sequential loaders from the same event dataset")
+        indices = _resolve_subset_base_indices(loader.dataset)
+        targets, direct = collect_predictions(loader, model, device)
+        peak = past[indices]
+        blended = np.where(np.isnan(peak), direct, (1 - weight) * direct + weight * peak)
+        series[split] = targets, blended
+        if split == "Test":
+            np.savez_compressed(os.path.join(save_dir, "predictions_test.npz"), origin_day=dataset.forecast_origins[indices],
+                                target=targets, prediction=blended, direct_prediction=direct,
+                                persistence_maximum=peak, persistence_weight=weight)
+    plot_regression_scatter(series, save_path=os.path.join(save_dir, "regression_scatter.png"))
+    plot_regression_series(series, save_path=os.path.join(save_dir, "regression_series.png"))
+    metrics = regression_metrics(*series["Test"])
+    return {k: value if np.isfinite(value) else None for k, value in metrics.items()}
 
 def visualize_results(model, train_loader, val_loader, test_loader, device, save_dir):
     """

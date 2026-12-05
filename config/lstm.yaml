@@ -20,7 +20,7 @@ lstm_hidden_size: 64
 lstm_num_layers: 2
 lstm_dropout: 0.3
 output_activation: null
-epochs: 300
+epochs: 400
 save_dir: null
 cuda_id: '0'
 dataset: ChuanDian
@@ -36,7 +36,7 @@ save_epochs:
 - 240
 - 260
 - 280
-seed: 3
+seed: 0
 Mc: 3
 Mf: 3.0
 mag_min: 3.0
@@ -55,6 +55,10 @@ dt: 10
 context_len: 1
 dMag: 0.1
 split_by_time: true
+split_dates:
+  train_end: '2011-02-12'
+  validation_end: '2016-04-03'
+  test_end: '2021-05-24'
 lstm_feature_mode: inner_sliding
 lstm_split_mode: aligned_outer
 label_norm_mode: fixed_range

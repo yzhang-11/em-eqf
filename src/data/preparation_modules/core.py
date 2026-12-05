@@ -4,7 +4,8 @@ from src.data.event_pipeline import load_event_windows_for_task
 from src.data.normalization import resolve_magnitude_bounds
 from src.data.preprocessing import calculate_catalog_statistics
 
-from .common import _loader_runtime_kwargs, _maybe_apply_train_subset, _split_with_event_loader, _window_options
+from .common import (_loader_runtime_kwargs, _maybe_apply_train_subset, _resolve_subset_base_indices,
+                     _split_with_event_loader, _window_options)
 
 
 def prepare_data(args, base_dir):
@@ -51,6 +52,15 @@ def prepare_data(args, base_dir):
         args.task_type,
         loader_module=loader,
     )
+    target = getattr(args, "regression_target", "maximum")
+    if target == "persistence_residual" and getattr(args, "model", None) != "reg_baselines":
+        args.residual_stats = dataset.use_persistence_residual(
+            _resolve_subset_base_indices(train_set), args.Tfore, args.Twindow,
+            stats=getattr(args, "residual_stats", None),
+        )
+    elif target != "maximum":
+        raise ValueError(f"Unsupported regression_target {target!r} for {args.model}")
+
     if getattr(args, 'use_sampler', False) and args.task_type == "classification":
         sampler = loader.get_balanced_sampler(train_set, seed=getattr(args, "seed", 0))
     else:

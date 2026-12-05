@@ -1,15 +1,15 @@
 model: reg_mixer_attnpl_t
 base_config: config/reg_mixer_attnpl_t.yaml
 
-seeds: [0, 2,3,4,7,8]
+seeds: [0, 2, 3, 4, 7, 8]
 
-gpu_ids: [0]
-max_parallel: 3
+gpu_ids: [0,1]
+max_parallel: 6
 jobs_per_gpu: 3
 stop_on_error: false
 
 exp_root: experiments
-exp_name: mtpp/regression/mixer_ablation_5_seeds
+exp_name: reg_mixer_ablation_fixed_6_seeds
 
 run_test: true
 ckpt_select: both

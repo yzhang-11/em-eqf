@@ -157,7 +157,8 @@ class EventDataset(torch.utils.data.Dataset):
         self.data_fields = HISTORY_ARRAY_FIELDS
 
         self.samples = []
-        self.labels = []            # labels normalized by fixed [mag_min, mag_max]
+        self.labels = []
+        self.residual_stats = None
         self.lengths = []
 
         future = array_dict["future"]
@@ -211,7 +212,42 @@ class EventDataset(torch.utils.data.Dataset):
             return float(normalize_magnitude_range(max_mag, mag_min=self.mag_min, mag_max=self.mag_max))
         return np.nan
 
-    def inverse_normalize_label(self, norm_value):
+    def persistence_maxima(self, horizon, lookback, fallback=np.nan):
+        """Past maximum in physical units over [origin - horizon, origin)."""
+        if self.forecast_origins is None or not 0 < horizon <= lookback:
+            raise ValueError("Persistence requires forecast origins and 0 < Tfore <= Twindow")
+        time_col = self.data_fields.index("t")
+        mag_col = self.data_fields.index("Magnitude")
+        persistence = np.empty(len(self))
+        for i, (origin, history) in enumerate(zip(self.forecast_origins, self.samples)):
+            t, mag = history[time_col], history[mag_col]
+            recent = mag[(t >= origin - horizon) & (t < origin) & (mag >= self.Mf)]
+            persistence[i] = recent.max() if recent.size else fallback
+        return persistence
+
+    def use_persistence_residual(self, train_indices, horizon, lookback, stats=None):
+        """Pair each standardized target with the past maximum needed for decoding."""
+        if self.task_type != 'regression' or (stats is None and len(train_indices) == 0):
+            raise ValueError("Persistence residuals require regression and training statistics")
+        maxima = self.inverse_normalize_label(self.labels)
+        fallback = float(np.median(maxima[train_indices])) if stats is None else stats["fallback"]
+        persistence = self.persistence_maxima(horizon, lookback, fallback)
+
+        residual = maxima - persistence
+        if stats is None:
+            train = residual[train_indices]
+            stats = dict(mean=float(train.mean()), scale=float(train.std()) or 1.0, fallback=fallback)
+        if not np.isfinite([stats["mean"], stats["scale"], fallback]).all() or stats["scale"] <= 0:
+            raise ValueError("Invalid training statistics for persistence residuals")
+        self.residual_stats = dict(stats)
+        self.labels = list(zip((residual - stats["mean"]) / stats["scale"], persistence))
+        return self.residual_stats
+
+    def inverse_normalize_label(self, norm_value, persistence=None):
+        if self.residual_stats is not None:
+            if persistence is None:
+                raise ValueError("Decoding a persistence residual requires the window's past maximum")
+            return persistence + self.residual_stats["mean"] + self.residual_stats["scale"] * norm_value
         return inverse_normalize_magnitude_range(norm_value, mag_min=self.mag_min, mag_max=self.mag_max)
 
     

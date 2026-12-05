@@ -1,9 +1,19 @@
 from types import SimpleNamespace
 
 import torch
+import pytest
 from omegaconf import OmegaConf
 
 from src.cli import workflows
+
+
+def test_persistence_blend_rejects_residual_checkpoint(tmp_path):
+    args = OmegaConf.create(dict(model="reg_mixer_attnpl_t", regression_target="persistence_residual",
+                                 save_dir=str(tmp_path)))
+    torch.save({"hyperparameters": OmegaConf.to_container(args)}, tmp_path / "best_model_1.pth")
+    cli = SimpleNamespace(ckpt_select="best", trial_index=1, persistence_weight=.1)
+    with pytest.raises(ValueError, match="direct maximum-magnitude checkpoint"):
+        workflows.run_test(cli, args, torch.device("cpu"))
 
 
 class _DummyTrainStep:

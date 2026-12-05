@@ -40,6 +40,7 @@ def build_parser():
     parser.add_argument("--ckpt_epoch", type=int, default=None, help="Epoch number to load when --ckpt_select epoch")
     parser.add_argument("--baseline_method", choices=("all", *RegressionBaselines.names),
                         help="Select the reg_baselines output(s) for this run")
+    parser.add_argument("--persistence_weight", type=float, help="Blend a direct reg_mixer_attnpl_t test forecast with the preceding window's maximum (0 to 1)")
     parser.add_argument("--threshold", type=float, default=None, help="If provided, use this threshold for classification test (overrides checkpoint)")
     parser.add_argument("--no_val_threshold", action="store_true", default=False, help="Do not use threshold stored in checkpoint val_metrics")
     parser.add_argument("--optuna_trials", type=int, default=None, help="Override number of Optuna trials")
@@ -78,6 +79,9 @@ def build_parser():
 def parse_and_prepare_runtime(argv=None):
     parser = build_parser()
     args_cli = parser.parse_args(argv)
+    if args_cli.persistence_weight is not None:
+        if args_cli.mode != "test" or args_cli.model != "reg_mixer_attnpl_t" or not 0 <= args_cli.persistence_weight <= 1:
+            parser.error("--persistence_weight requires reg_mixer_attnpl_t test mode and a weight in [0, 1]")
     if args_cli.config is None:
         args_cli.config = f"config/{args_cli.model}.yaml"
 
@@ -106,6 +110,9 @@ def parse_and_prepare_runtime(argv=None):
 
     args.cuda = torch.cuda.is_available()
     device = torch.device(f"cuda:{args.cuda_id}" if args.cuda else "cpu")
+    if args.cuda:
+        # Triton launches Mamba kernels on the current CUDA device.
+        torch.cuda.set_device(device)
     setup_logging(level=getattr(args, "log_level", None), log_file=os.path.join(args.save_dir, "run.log"))
     return RuntimeContext(args_cli=args_cli, args=args, device=device)
 

@@ -202,7 +202,7 @@ class MHA(nn.Module):
                     causal=self.causal,
                 ).to(dtype=orig_dtype)
 
-    def forward(self, x, inference_params=None):
+    def forward(self, x, inference_params=None, valid_keys=None):
         """
         Arguments:
             x: (batch, seqlen, hidden_dim) (where hidden_dim = num heads * head dim) if
@@ -285,7 +285,9 @@ class MHA(nn.Module):
                 k = torch.repeat_interleave(k, dim=2, repeats=self.num_heads // self.num_heads_kv)
                 v = torch.repeat_interleave(v, dim=2, repeats=self.num_heads // self.num_heads_kv)
                 context = F.scaled_dot_product_attention(
-                    q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2), is_causal=self.causal, scale=self.softmax_scale
+                    q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
+                    attn_mask=None if self.causal else valid_keys,
+                    is_causal=self.causal, scale=self.softmax_scale,
                 ).transpose(1, 2)
             else:
                 context = self._update_kvcache_attention(q, kv, inference_params)
