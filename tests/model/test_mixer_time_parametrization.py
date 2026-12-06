@@ -17,7 +17,9 @@ def _model(mode=None, *, n_layer=1):
     args.d_model = 8
     args.num_components = 2
     args.dropout = 0.0
+    args.features_input_keys = ["log_inter_times", "mag"]
     args.predict_b = False
+    args.use_b_updater = False
     args.bg_model = None
     args.mixer_model_config = dict(
         input_dim=2, d_model=8, n_layer=n_layer, d_intermediate=0,

@@ -50,6 +50,7 @@ LOWER_IS_BETTER_FIELDS = {
 }
 
 PARAM_KEYS = (
+    "epochs",
     "scheduler_type",
     "learning_rate",
     "encoder_learning_rate",
@@ -176,6 +177,7 @@ def _extract_profile_row(run_dir: Path, run_name: str, item: Dict) -> Dict:
         "n_trials_completed": n_trials_completed,
         "completion_rate": completion_rate,
         "best_trial_number": item.get("best_trial_number"),
+        "objective_ckpt_select": user_attrs.get("objective_ckpt_select", item.get("objective_ckpt_select", "best")),
         "best_value": _to_float(item.get("best_value")),
         "params_json": json.dumps(params, ensure_ascii=False, sort_keys=True),
     }

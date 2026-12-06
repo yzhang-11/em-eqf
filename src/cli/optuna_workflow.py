@@ -20,6 +20,7 @@ import src.train.config_setup as config_setup
 import src.train.trainer as trainer
 from src.utils.utils import set_seed
 from .data_factory import get_model_and_data
+from .workflows import load_resume_checkpoint
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_OBJECTIVE = "weighted_metrics"
@@ -108,20 +109,8 @@ def suggest_from_spec(trial, name, spec):
 
 
 def _set_nested_value(root, dotted_name, value):
-    """Set a possibly dotted attribute path on an OmegaConf-like object."""
-    if "." not in dotted_name:
-        setattr(root, dotted_name, value)
-        return
-
-    parts = dotted_name.split(".")
-    node = root
-    for part in parts[:-1]:
-        child = getattr(node, part, None)
-        if child is None:
-            child = OmegaConf.create({})
-            setattr(node, part, child)
-        node = child
-    setattr(node, parts[-1], value)
+    """Replace a scalar, list or mapping in the trial's OmegaConf config."""
+    OmegaConf.update(root, dotted_name, value, merge=False)
 
 
 def apply_trial_search_space(trial, args_trial, search_space):
@@ -314,6 +303,25 @@ def _resolve_profile_cfg(optuna_cfg, profile_name):
     return cfg_to_dict(optuna_cfg.get("profiles", {}).get(profile_name, {}))
 
 
+def prepare_trial_args(args_base, optuna_cfg, profile_cfg, trial_number):
+    args_trial = clone_args(args_base)
+    args_trial.epochs = int(optuna_cfg.get("epochs", getattr(args_trial, "epochs", 120)))
+    if "t_elaps_mode" in profile_cfg:
+        args_trial.t_elaps_mode = profile_cfg["t_elaps_mode"]
+    for key, value in profile_cfg.get("overrides", {}).items():
+        _set_nested_value(args_trial, key, value)
+
+    seed_base = int(optuna_cfg.get("trial_seed_base", getattr(args_trial, "seed", 0)))
+    args_trial.seed = int(optuna_cfg.get("trial_seed", seed_base + trial_number))
+    set_seed(
+        args_trial.seed,
+        deterministic=bool(getattr(args_trial, "deterministic", True)),
+        deterministic_warn_only=bool(getattr(args_trial, "deterministic_warn_only", False)),
+        use_deterministic_algorithms=bool(getattr(args_trial, "use_deterministic_algorithms", False)),
+    )
+    return args_trial
+
+
 def _resolve_trial_test_ckpt_selects(args_cli, optuna_cfg):
     raw = getattr(args_cli, "optuna_trial_test_ckpt_selects", None)
     if raw is None:
@@ -383,6 +391,13 @@ def _resolve_objective_and_direction(optuna_cfg):
     if direction not in SUPPORTED_DIRECTIONS:
         raise ValueError(f"Unsupported optuna direction '{direction}'. Use 'minimize' or 'maximize'.")
     return objective_name, direction
+
+
+def _resolve_objective_ckpt_select(optuna_cfg):
+    select = str(optuna_cfg.get("objective_ckpt_select", "best")).strip().lower()
+    if select not in SUPPORTED_CKPT_SELECTS:
+        raise ValueError(f"Unsupported optuna.objective_ckpt_select '{select}'. Use 'best' or 'last'.")
+    return select
 
 
 def _resolve_optuna_runtime(args_cli, args, optuna_cfg):
@@ -509,19 +524,7 @@ def _run_profile_topk_auto_tests(*, study, top_k, args_base, args_cli, device, o
     profile_suffix = f"_{profile_name}" if profile_name else ""
 
     for trial in selected_trials:
-        args_trial = clone_args(args_base)
-        if "t_elaps_mode" in profile_cfg:
-            args_trial.t_elaps_mode = profile_cfg["t_elaps_mode"]
-        n_epochs = int(optuna_cfg.get("epochs", getattr(args_trial, "epochs", 120)))
-        args_trial.epochs = n_epochs
-        trial_seed_base = int(optuna_cfg.get("trial_seed_base", getattr(args_trial, "seed", 0)))
-        args_trial.seed = int(trial_seed_base + trial.number)
-        set_seed(
-            args_trial.seed,
-            deterministic=bool(getattr(args_trial, "deterministic", True)),
-            deterministic_warn_only=bool(getattr(args_trial, "deterministic_warn_only", False)),
-            use_deterministic_algorithms=bool(getattr(args_trial, "use_deterministic_algorithms", False)),
-        )
+        args_trial = prepare_trial_args(args_base, optuna_cfg, profile_cfg, trial.number)
 
         sampled_params = {}
         for param_name in search_space.keys():
@@ -594,30 +597,12 @@ def _build_study_name(args_cli, optuna_cfg, model_name, profile_name, objective_
 
 
 def objective_weighted_metrics(trial, args_base, args_cli, device, optuna_cfg, profile_name=None):
-    """Generic Optuna objective using weighted validation metrics.
-
-    Trains one trial with sampled hyperparameters, restores the best
-    checkpoint, evaluates validation metrics, and returns weighted score.
-    """
-    args_trial = clone_args(args_base)
+    """Score the selected checkpoint on the validation split."""
     profile_cfg = _resolve_profile_cfg(optuna_cfg, profile_name)
-
-    if "t_elaps_mode" in profile_cfg:
-        args_trial.t_elaps_mode = profile_cfg["t_elaps_mode"]
-
-    n_epochs = int(optuna_cfg.get("epochs", getattr(args_trial, "epochs", 120)))
-    args_trial.epochs = n_epochs
-
-    trial_seed_base = int(optuna_cfg.get("trial_seed_base", getattr(args_trial, "seed", 0)))
-    args_trial.seed = int(trial_seed_base + trial.number)
-    set_seed(
-        args_trial.seed,
-        deterministic=bool(getattr(args_trial, "deterministic", True)),
-        deterministic_warn_only=bool(getattr(args_trial, "deterministic_warn_only", False)),
-        use_deterministic_algorithms=bool(getattr(args_trial, "use_deterministic_algorithms", False)),
-    )
+    args_trial = prepare_trial_args(args_base, optuna_cfg, profile_cfg, trial.number)
 
     objective_name, _direction = _resolve_objective_and_direction(optuna_cfg)
+    ckpt_select = _resolve_objective_ckpt_select(optuna_cfg)
     metric_weights = _resolve_metric_weights(optuna_cfg) if objective_name == "weighted_metrics" else None
     search_space = _resolve_search_space(optuna_cfg, profile_cfg)
 
@@ -645,14 +630,15 @@ def objective_weighted_metrics(trial, args_base, args_cli, device, optuna_cfg, p
             f"data/{args_trial.dataset}",
             device,
         )
-
+        checkpoint = load_resume_checkpoint(args_trial, device)
         model, criterion, optimizer, scheduler, args_trial = config_setup.setup_config(
             args_trial,
             device,
             train_dataloader=train_loader,
-            checkpoint=None,
-            restore_weights=False,
+            checkpoint=checkpoint,
+            restore_weights=checkpoint is not None,
         )
+        del checkpoint
 
         LOGGER.info(
             "Optuna trial %s | profile=%s | sampled=%s",
@@ -661,7 +647,7 @@ def objective_weighted_metrics(trial, args_base, args_cli, device, optuna_cfg, p
             sampled_params,
         )
 
-        best_val_loss, train_summary = trainer.train_and_save(
+        best_val_loss, _ = trainer.train_and_save(
             args=args_trial,
             model=model,
             criterion=criterion,
@@ -673,21 +659,20 @@ def objective_weighted_metrics(trial, args_base, args_cli, device, optuna_cfg, p
             device=device,
             index=1,
             writer=writer,
+            start_epoch=args_trial.start_epoch,
+            best_val_loss=args_trial.best_val_loss,
         )
 
+        ckpt_path = os.path.join(trial_dir, f"{ckpt_select}_model_1.pth")
+        LOGGER.info("Scoring validation objective using checkpoint: %s", ckpt_path)
+        objective_ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
         if objective_name == "val_loss":
-            score = float(best_val_loss)
+            score = float(objective_ckpt["val_loss"])
             score_detail = {"val_loss": score}
-            val_metrics = cfg_to_dict(train_summary.get("val_metrics", {})) if isinstance(train_summary, dict) else {}
+            val_metrics = cfg_to_dict(objective_ckpt.get("val_metrics", {}))
             trial.set_user_attr("val_loss", score)
         else:
-            best_ckpt_path = os.path.join(trial_dir, "best_model_1.pth")
-            if not os.path.exists(best_ckpt_path):
-                raise FileNotFoundError(f"Best checkpoint not found: {best_ckpt_path}")
-
-            best_ckpt = torch.load(best_ckpt_path, map_location=device, weights_only=False)
-            model.load_state_dict(best_ckpt["model_state_dict"])
-
+            model.load_state_dict(objective_ckpt["model_state_dict"])
             val_metrics = _eval_val_metrics_for_optuna(
                 train_step=train_step,
                 args_trial=args_trial,
@@ -698,8 +683,9 @@ def objective_weighted_metrics(trial, args_base, args_cli, device, optuna_cfg, p
                 trial_dir=trial_dir,
             )
             score, score_detail = build_objective_score(val_metrics, metric_weights)
-            trial.set_user_attr("val_metrics", val_metrics)
 
+        trial.set_user_attr("val_metrics", val_metrics)
+        trial.set_user_attr("objective_ckpt_select", ckpt_select)
         trial.set_user_attr("score_detail", score_detail)
         trial.set_user_attr("profile", profile_name)
         trial.set_user_attr("trial_dir", trial_dir)
@@ -726,6 +712,7 @@ def objective_weighted_metrics(trial, args_base, args_cli, device, optuna_cfg, p
                 "profile": profile_name,
                 "sampled_params": sampled_params,
                 "objective": objective_name,
+                "objective_ckpt_select": ckpt_select,
                 "metric_weights": metric_weights,
                 "objective_score": score,
                 "best_val_loss": float(best_val_loss),
@@ -748,25 +735,11 @@ def objective_weighted_metrics_dry_run(trial, args_base, args_cli, device, optun
     """Dry-run objective: sample hyperparameters and write artifacts without training."""
     del device  # unused in dry-run, keep signature compatible
 
-    args_trial = clone_args(args_base)
     profile_cfg = _resolve_profile_cfg(optuna_cfg, profile_name)
-
-    if "t_elaps_mode" in profile_cfg:
-        args_trial.t_elaps_mode = profile_cfg["t_elaps_mode"]
-
-    n_epochs = int(optuna_cfg.get("epochs", getattr(args_trial, "epochs", 120)))
-    args_trial.epochs = n_epochs
-
-    trial_seed_base = int(optuna_cfg.get("trial_seed_base", getattr(args_trial, "seed", 0)))
-    args_trial.seed = int(trial_seed_base + trial.number)
-    set_seed(
-        args_trial.seed,
-        deterministic=bool(getattr(args_trial, "deterministic", True)),
-        deterministic_warn_only=bool(getattr(args_trial, "deterministic_warn_only", False)),
-        use_deterministic_algorithms=bool(getattr(args_trial, "use_deterministic_algorithms", False)),
-    )
+    args_trial = prepare_trial_args(args_base, optuna_cfg, profile_cfg, trial.number)
 
     objective_name, _direction = _resolve_objective_and_direction(optuna_cfg)
+    ckpt_select = _resolve_objective_ckpt_select(optuna_cfg)
     metric_weights = _resolve_metric_weights(optuna_cfg) if objective_name == "weighted_metrics" else None
     search_space = _resolve_search_space(optuna_cfg, profile_cfg)
 
@@ -798,6 +771,7 @@ def objective_weighted_metrics_dry_run(trial, args_base, args_cli, device, optun
     trial.set_user_attr("profile", profile_name)
     trial.set_user_attr("trial_dir", trial_dir)
     trial.set_user_attr("dry_run", True)
+    trial.set_user_attr("objective_ckpt_select", ckpt_select)
 
     _save_json(
         os.path.join(trial_dir, "metrics_optuna_val.json"),
@@ -805,6 +779,7 @@ def objective_weighted_metrics_dry_run(trial, args_base, args_cli, device, optun
             "profile": profile_name,
             "sampled_params": sampled_params,
             "objective": objective_name,
+            "objective_ckpt_select": ckpt_select,
             "metric_weights": metric_weights,
             "objective_score": score,
             "best_val_loss": score,
@@ -835,6 +810,7 @@ def run_optuna(args_cli, args, device):
     """
     optuna_cfg = cfg_to_dict(getattr(args, "optuna", {}))
     runtime = _resolve_optuna_runtime(args_cli, args, optuna_cfg)
+    ckpt_select = _resolve_objective_ckpt_select(optuna_cfg)
     objective_name = runtime["objective_name"]
     direction = runtime["direction"]
     profile_names = runtime["profile_names"]
@@ -881,6 +857,13 @@ def run_optuna(args_cli, args, device):
             direction=direction,
             sampler=sampler,
         )
+        previous_select = study.user_attrs.get("objective_ckpt_select", "best")
+        if previous_select != ckpt_select and study.get_trials(deepcopy=False):
+            raise ValueError(
+                f"Study {study_name!r} already uses {previous_select!r} validation checkpoints. "
+                f"Use a new run directory for {ckpt_select!r}."
+            )
+        study.set_user_attr("objective_ckpt_select", ckpt_select)
         LOGGER.info(
             "Starting Optuna | profile=%s | n_trials=%s | n_jobs=%s | dry_run=%s | study=%s | storage=%s",
             profile_name,

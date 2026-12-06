@@ -37,6 +37,16 @@ from src.models.layers.lora import LoRALinear
 from src.models.mha.rotary_embedding_time import RotaryEmbeddingTime
 
 
+class _IdentityCausalDepthwiseConv1d(nn.Conv1d):
+    def reset_parameters(self):
+        # The last tap sees the current token. Avoid random draws so the other
+        # parameters have the same initialization as when convolution is off.
+        nn.init.zeros_(self.weight)
+        nn.init.ones_(self.weight[..., -1])
+        if self.bias is not None:
+            nn.init.zeros_(self.bias)
+
+
 class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
     def __init__(
         self,
@@ -96,6 +106,8 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
         self.norm_before_gate = norm_before_gate
         self.dt_limit = dt_limit
         self.activation = "silu"
+        # Use the same SiLU kernel as the no-conv path for identity initialization.
+        self.conv_activation = None if conv_init == "identity" else self.activation
         self.chunk_size = chunk_size
         self.layer_idx = layer_idx
         self.use_conv = use_conv
@@ -115,7 +127,8 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
                                                 **factory_kwargs)
         if self.use_conv:
             conv_dim = self.d_ssm + 2 * self.ngroups * self.d_state
-            self.conv1d = nn.Conv1d(
+            conv_cls = _IdentityCausalDepthwiseConv1d if conv_init == "identity" else nn.Conv1d
+            self.conv1d = conv_cls(
                 in_channels=conv_dim,
                 out_channels=conv_dim,
                 bias=conv_bias,
@@ -124,7 +137,9 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
                 padding=d_conv - 1,
                 **factory_kwargs,
             )
-            if self.conv_init is not None:
+            if conv_init is not None and conv_init != "identity":
+                if isinstance(conv_init, str):
+                    raise ValueError("conv_init must be None, a numeric uniform range, or 'identity'")
                 nn.init.uniform_(self.conv1d.weight, -self.conv_init, self.conv_init)
         else:
             self.conv1d = None
@@ -252,9 +267,11 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
                     xBC.contiguous().transpose(1, 2),
                     rearrange(self.conv1d.weight, "d 1 w -> d w"),
                     bias=self.conv1d.bias,
-                    activation=self.activation,
+                    activation=self.conv_activation,
                     seq_idx=seq_idx,
                 ).transpose(1, 2)
+                if self.conv_activation is None:
+                    xBC = self.act(xBC)
         else:
             xBC = self.act(xBC)        
         
@@ -321,8 +338,10 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
             else:
                 xBC = causal_conv1d_update(
                     xBC, conv_state, rearrange(self.conv1d.weight, "d 1 w -> d w"),
-                    self.conv1d.bias, self.activation,
+                    self.conv1d.bias, self.conv_activation,
                 )
+                if self.conv_activation is None:
+                    xBC = self.act(xBC)
         else:
             xBC = self.act(xBC).to(dtype=dtype)
         x, B, C = torch.split(

@@ -58,47 +58,61 @@ class RegressorAttnPlBuilder(ModelBuilder):
         )
 
 
+def _build_pooled_regressor(args, device, base_model, extractor, head_input_dim, revin_layer=None):
+    from src.models.heads import TaskHead
+    from src.models.task_model import TaskModel
+
+    extreme_window = getattr(args, "model", None) == "reg_mixer_extreme"
+    head = TaskHead(
+        input_dim=head_input_dim,
+        output_dim=3 if extreme_window else args.mlp_out,
+        head_type="mlp",
+        hidden_layers=args.mlp_hdw,
+        dropout=args.mlp_dropout,
+        device=device,
+    )
+    if extreme_window:
+        from src.models.extreme_window import ExtremeWindowRegressor
+        model = ExtremeWindowRegressor(base_model, extractor, head, args).to(device)
+    else:
+        model = TaskModel(base_model, extractor, head, revin_layer=revin_layer)
+    model.mag_noise_std = getattr(args, "mag_noise_std", 0.0)
+    model.mag_noise_type = getattr(args, "mag_noise_type", "gaussian")
+    return model
+
+
+@ModelBuilder.register("reg_mixer_extreme")
 @ModelBuilder.register("reg_mixer_attnpl_t")
 class RegMixerAttnPlTBuilder(ModelBuilder):
     def __call__(self, args, device):
-            if getattr(args, "persistence_residual", False):
-                raise ValueError("Legacy additive-model checkpoint/config. Retrain with regression_target: persistence_residual.")
-            from src.models.input_adapters import MixerAdapter
-            from .mixer_readout import build_mixer_readout
-            from src.models.task_model import TaskModel
-            from src.models.mamba.mixer_seq import MixerModel
-            from src.models.heads import TaskHead
-            from src.models.layers.revin import RevIN
-            import torch
+        if getattr(args, "persistence_residual", False):
+            raise ValueError("Legacy additive-model checkpoint/config. Retrain with regression_target: persistence_residual.")
+        import torch
+        from src.models.input_adapters import MixerAdapter
+        from src.models.layers.revin import RevIN
+        from src.models.mamba.mixer_seq import MixerModel
+        from .mixer_readout import build_mixer_readout
 
-            encoder = MixerModel(**args.mixer_model_config, device=device, dtype=torch.float32).to(device)
-            # Optional RevIN for magnitude normalization at adapter stage
-            revin_layer = RevIN(num_features=1) if getattr(args, 'revin', False) else None
-            adapter = MixerAdapter(args, revin_layer=revin_layer)
-            base_model, extractor, head_input_dim = build_mixer_readout(encoder, adapter, args, device)
+        encoder = MixerModel(**args.mixer_model_config, device=device, dtype=torch.float32).to(device)
+        revin_layer = RevIN(num_features=1) if getattr(args, "revin", False) else None
+        adapter = MixerAdapter(args, revin_layer=revin_layer)
+        base_model, extractor, head_input_dim = build_mixer_readout(encoder, adapter, args, device)
+        return _build_pooled_regressor(args, device, base_model, extractor, head_input_dim, revin_layer)
 
-            head = TaskHead(
-                input_dim=head_input_dim,
-                output_dim=args.mlp_out,
-                head_type="mlp",
-                hidden_layers=args.mlp_hdw,
-                dropout=args.mlp_dropout,
-                device=device
-            )
 
-            # Pass the same RevIN to TaskModel for denorm of outputs
+@ModelBuilder.register("reg_cnn_attnpl_t")
+class RegCNNAttnPlTBuilder(ModelBuilder):
+    def __call__(self, args, device):
+        from src.models.base_model import BaseModel
+        from src.models.cnn_encoder import CNNEncoder
+        from src.models.input_adapters import MixerAdapter
+        from .mixer_readout import build_sequence_pool
 
-            model = TaskModel(
-                base_model=base_model,
-                extractor=extractor,
-                head=head,
-                final_activation=None,
-                revin_layer=revin_layer
-            )
-            # Configure optional training-time magnitude noise augmentation
-            setattr(model, 'mag_noise_std', getattr(args, 'mag_noise_std', 0.0))
-            setattr(model, 'mag_noise_type', getattr(args, 'mag_noise_type', 'gaussian'))
-            return model
+        adapter = MixerAdapter(args)
+        encoder = CNNEncoder(adapter.feature_dim, args.d_model, **args.cnn_config)
+        base_model = BaseModel(encoder, adapter, device)
+        extractor, head_input_dim = build_sequence_pool(args, device)
+        return _build_pooled_regressor(args, device, base_model, extractor, head_input_dim)
 
 
 @ModelBuilder.register("reg_rnn")

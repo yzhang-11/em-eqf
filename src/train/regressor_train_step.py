@@ -5,6 +5,7 @@ from tqdm import tqdm
 from src.utils.metrics import regression_metrics, log_metrics, plot_regression_scatter, plot_regression_series
 from src.data.preparation_modules.common import _resolve_subset_base_indices
 from src.models.regression_baselines import RegressionBaselines
+from .extreme_window_loss import ExtremeWindowLoss
 from .trainer import step_scheduler
 
 def _score_predictions(model, targets, predictions, **options):
@@ -21,6 +22,16 @@ def _loss_target(model, y, pred, dataset):
     if getattr(model, 'baseline_method', None) == 'all':
         return y[:, None].expand_as(pred)
     return y
+
+
+def _predict_and_loss(model, criterion, x, y, dataset, component_batches=None):
+    if isinstance(criterion, ExtremeWindowLoss):
+        parts = model(x, return_components=True)
+        if component_batches is not None:
+            component_batches.append({key: value.detach().cpu() for key, value in parts.items()})
+        return parts["prediction"], criterion(parts, y)
+    pred = model(x)
+    return pred, criterion(pred, _loss_target(model, y, pred, dataset))
 
 
 def _metric_values(dataset, targets, predictions, *, physical=False):
@@ -72,8 +83,7 @@ def train(
             # Apply noise only to magnitude channel (channel index 2)
             x[:, :, 2] = x[:, :, 2] + noise * non_pad_mask
         
-        pred = model(x)
-        loss = criterion(pred, _loss_target(model, y, pred, dataset))
+        pred, loss = _predict_and_loss(model, criterion, x, y, dataset)
         loss = loss/accumulation_steps  
         loss.backward()
         
@@ -105,59 +115,42 @@ def train(
     
     return avg_train_loss, metrics
 
-def validate(data_loader, model, criterion, device):
+@torch.no_grad()
+def _evaluate_loader(data_loader, model, criterion, device, description):
     dataset = get_root_dataset(data_loader)
     model.eval()
-    val_loss = 0
+    predictions, targets, component_batches = [], [], []
+    total_loss = 0.
+    for x, y in tqdm(data_loader, desc=description):
+        pred, loss = _predict_and_loss(model, criterion, x.to(device), y.to(device), dataset, component_batches)
+        predictions.append(pred.cpu())
+        targets.append(y.cpu())
+        total_loss += loss.item()
 
-    all_node_preds = [] 
-    all_node_targets = []  
+    targets = torch.cat(targets)
+    parts = {}
+    if component_batches:
+        # Average each expert over its class in the full split, independent of batch size.
+        parts = {key: torch.cat([batch[key] for batch in component_batches]) for key in component_batches[0]}
+        avg_loss = criterion(parts, targets).item()
+    else:
+        avg_loss = total_loss / len(data_loader)
+    return targets.numpy(), torch.cat(predictions).numpy(), avg_loss, parts
 
-    with torch.no_grad():
-        for batch, (x, y) in enumerate(tqdm(data_loader, desc="Validating")):
-            x, y = x.to(device), y.to(device)
-            pred = model(x)
-            loss = criterion(pred, _loss_target(model, y, pred, dataset))
-            val_loss += loss.item()
 
-            all_node_preds.extend(pred.cpu().detach().numpy())
-            all_node_targets.extend(y.cpu().detach().numpy())
-
-    all_node_preds = np.array(all_node_preds)
-    all_node_targets = np.array(all_node_targets)
-
-    metrics = _score_predictions(model, *_metric_values(dataset, all_node_targets, all_node_preds),
-                                 include_dtw=False, include_rank=False)
+def validate(data_loader, model, criterion, device):
+    targets, predictions, avg_loss, _ = _evaluate_loader(data_loader, model, criterion, device, "Validating")
+    values = _metric_values(get_root_dataset(data_loader), targets, predictions)
+    metrics = _score_predictions(model, *values, include_dtw=False, include_rank=False)
     log_metrics(metrics, prefix="Validation")
+    return avg_loss, metrics
 
-    avg_val_loss = val_loss / len(data_loader)
-  
-    return avg_val_loss, metrics
 
 def test(data_loader, model, criterion, device, save_dir=None):
     dataset = get_root_dataset(data_loader)
-    model.eval()
-    test_loss = 0
-
-    all_node_preds = []  # Store all predicted values
-    all_node_targets = []  # Store all target values
-
-    with torch.no_grad():
-        for batch, (x, y) in enumerate(tqdm(data_loader, desc="Testing")):
-            x, y = x.to(device), y.to(device)
-            pred = model(x)
-            loss = criterion(pred, _loss_target(model, y, pred, dataset))
-            test_loss += loss.item()
-
-            # Collect all predictions and targets
-            all_node_preds.extend(pred.cpu().detach().numpy())
-            all_node_targets.extend(y.cpu().detach().numpy())
-
-
-    # Convert predictions and targets to numpy arrays
-    all_node_preds = np.array(all_node_preds)
-    all_node_targets = np.array(all_node_targets)
-
+    all_node_targets, all_node_preds, avg_test_loss, parts = _evaluate_loader(
+        data_loader, model, criterion, device, "Testing",
+    )
     physical_targets, physical_predictions = _metric_values(dataset, all_node_targets, all_node_preds, physical=True)
     def test_scores(targets, predictions):
         scores = _score_predictions(model, targets, predictions)
@@ -187,10 +180,17 @@ def test(data_loader, model, criterion, device, save_dir=None):
         metrics['nonoverlap'] = {
             'n': len(keep), **test_scores(physical_targets[keep], physical_predictions[keep]),
         }
+    if parts:
+        from src.utils.extreme_window_metrics import score_extreme_windows
+
+        extreme = criterion.extreme_mask(torch.as_tensor(all_node_targets)).numpy()
+        output.update({key: value.numpy() for key, value in parts.items()
+                       if key not in {"prediction", "extreme_logit"}})
+        output.update(is_extreme=extreme, extreme_threshold=criterion.threshold)
+        metrics.update(score_extreme_windows(output))
     if save_dir:
         np.savez_compressed(os.path.join(save_dir, 'predictions_test.npz'), **output)
     log_metrics(metrics, prefix="Test")
-    avg_test_loss = test_loss / len(data_loader)
 
     return avg_test_loss, metrics
 

@@ -52,6 +52,7 @@ def extract_best_from_summary(summary_path: Path):
         "n_trials_total": summary.get("n_trials_total"),
         "n_trials_completed": summary.get("n_trials_completed"),
         "best_trial_number": best_trial.get("number"),
+        "objective_ckpt_select": best_user_attrs.get("objective_ckpt_select", "best"),
         "best_value": safe_float(best_trial.get("value")),
         "best_rmse": safe_float(best_metrics.get("RMSE")),
         "best_dtw": safe_float(best_metrics.get("DTW")),
@@ -149,6 +150,7 @@ def run_optuna_profiles(args):
             "n_trials_total": None,
             "n_trials_completed": None,
             "best_trial_number": None,
+            "objective_ckpt_select": None,
             "best_value": None,
             "best_rmse": None,
             "best_dtw": None,
@@ -162,6 +164,7 @@ def run_optuna_profiles(args):
                     "n_trials_total": parsed["n_trials_total"],
                     "n_trials_completed": parsed["n_trials_completed"],
                     "best_trial_number": parsed["best_trial_number"],
+                    "objective_ckpt_select": parsed["objective_ckpt_select"],
                     "best_value": parsed["best_value"],
                     "best_rmse": parsed["best_rmse"],
                     "best_dtw": parsed["best_dtw"],
@@ -203,6 +206,7 @@ def run_optuna_profiles(args):
         "n_trials_total",
         "n_trials_completed",
         "best_trial_number",
+        "objective_ckpt_select",
         "best_value",
         "best_rmse",
         "best_dtw",
@@ -224,11 +228,14 @@ def run_optuna_profiles(args):
     if best_overall is None:
         print("No successful profile result with valid objective value.")
     else:
+        metrics = " ".join(
+            f"{label}={best_overall[key]:.6f}"
+            for label, key in [("RMSE", "best_rmse"), ("DTW", "best_dtw")]
+            if best_overall[key] is not None
+        )
         print(
             "Best overall: "
             f"profile={best_overall['profile']} "
-            f"best_value={best_overall['best_value']:.6f} "
-            f"RMSE={best_overall['best_rmse']:.6f} "
-            f"DTW={best_overall['best_dtw']:.6f}"
+            f"best_value={best_overall['best_value']:.6f} {metrics}".rstrip()
         )
 

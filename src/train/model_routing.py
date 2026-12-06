@@ -21,7 +21,9 @@ REGRESSOR_MODELS = {
     "lstm",
     "lstm_legacy",
     "reg_attnpl",
+    "reg_cnn_attnpl_t",
     "reg_mixer_attnpl_t",
+    "reg_mixer_extreme",
     "reg_rnn",
 }
 

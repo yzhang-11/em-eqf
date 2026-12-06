@@ -9,14 +9,12 @@ accumulation_steps: 1
 warmup_ratio: 0.1
 learning_rate: 0.001
 weight_decay: 0.001
-encoder_learning_rate: 0.0004
+encoder_learning_rate: 0.0006
 scheduler_factor: null
 scheduler_patience: null
 scheduler_threshold: null
 scheduler_min_lr: 1.0e-06
-scheduler_type: step_warmup
-step_lr_step_size_ratio: 0.2
-step_lr_gamma: 0.5
+scheduler_type: hf_cosine
 max_grad_norm: 3.0
 d_model: 64
 mixer_model_config:
@@ -53,7 +51,7 @@ mixer_model_config:
   fused_add_norm: false
   residual_in_fp32: true
 extractor_name: attn_time_biased_mh
-time_bias_type: log
+time_bias_type: None
 agg: concat
 extractor_cfg:
   fuse_mode: concat
@@ -64,19 +62,15 @@ mlp_dropout: 0.2
 mlp_hdw:
 - 128
 dim: 1
-epochs: 150
+epochs: 100
 save_epochs:
-- 60
-- 80
-- 100
-- 120
-- 140
+- 40
 save_dir: null
 cuda_id: '0'
 dataset: ChuanDian
 criterion_name: smooth_l1
 criterion_cfg:
-  beta: 0.3
+  beta: 0.1
 seed: 4
 Mc: 3
 Mf: 3
@@ -97,3 +91,54 @@ task_type: regression
 resume_path: ./checkpoints/mixer_tpp_20261205-122617/last_model_1.pth
 load_specific_parts: [base_model.encoder]
 encoder_param_keywords: [.lora_]
+
+optuna:
+  objective: weighted_metrics
+  objective_ckpt_select: last
+  metric_weights: {RMSE: 1.0}  # RMSE in magnitude units on the validation period
+  direction: minimize
+  sampler: tpe
+  sampler_seed: 4
+  trial_seed: 4
+  n_trials: 20  # per profile
+  n_jobs: 1
+  storage: study.sqlite3
+  trial_test_ckpt_selects: []
+  default_profile: lora_no_conv
+  search_space:
+    encoder_learning_rate: {type: categorical, choices: [0.00003, 0.0001, 0.0003, 0.0006]}
+    learning_rate: {type: categorical, choices: [0.0005, 0.001]}
+    epochs: {type: categorical, choices: [80, 100, 140]}
+  profiles:
+    lora_no_conv:
+      overrides:
+        mixer_model_config.ssm_cfg.lora: {rank: 8, alpha: 16}
+        mixer_model_config.ssm_cfg.use_conv: false
+        freeze_parts: [base_model.encoder]
+        exclude_freeze_parts: [.lora_]
+        encoder_param_keywords: [.lora_]
+    lora_conv:
+      overrides:
+        mixer_model_config.ssm_cfg.lora: {rank: 8, alpha: 16}
+        mixer_model_config.ssm_cfg.use_conv: true
+        mixer_model_config.ssm_cfg.d_conv: 4
+        mixer_model_config.ssm_cfg.conv_init: identity  # Causal taps [0, 0, 0, 1], zero bias
+        freeze_parts: [base_model.encoder]
+        exclude_freeze_parts: [.lora_, .mixer.conv1d.]
+        encoder_param_keywords: [.lora_, .mixer.conv1d.]
+    full_no_conv:
+      overrides:
+        mixer_model_config.ssm_cfg.lora: null
+        mixer_model_config.ssm_cfg.use_conv: false
+        freeze_parts: []
+        exclude_freeze_parts: []
+        encoder_param_keywords: [base_model.encoder]
+    full_conv:
+      overrides:
+        mixer_model_config.ssm_cfg.lora: null
+        mixer_model_config.ssm_cfg.use_conv: true
+        mixer_model_config.ssm_cfg.d_conv: 4
+        mixer_model_config.ssm_cfg.conv_init: identity
+        freeze_parts: []
+        exclude_freeze_parts: []
+        encoder_param_keywords: [base_model.encoder]

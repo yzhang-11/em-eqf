@@ -12,6 +12,41 @@ def error(actual,expected):
     return float(((actual.float()-expected.float()).norm()/expected.float().norm().clamp_min(1e-8)).detach())
 
 
+@pytest.mark.parametrize("fallback", [False, True])
+def test_identity_conv_starts_like_no_conv(monkeypatch, fallback):
+    if fallback:
+        module = importlib.import_module("src.models.mamba.mamba2_rotary")
+        monkeypatch.setattr(module, "causal_conv1d_fn", None)
+        monkeypatch.setattr(module, "causal_conv1d_update", None)
+
+    settings = dict(d_model=64, d_state=64, headdim=32, layer_idx=0, device="cuda")
+    torch.manual_seed(41)
+    baseline = Mamba2Rotary(**settings, use_conv=False).eval()
+    torch.manual_seed(41)
+    model = Mamba2Rotary(**settings, use_conv=True, conv_init="identity").eval()
+    for name, parameter in baseline.named_parameters():
+        torch.testing.assert_close(model.get_parameter(name), parameter, rtol=0, atol=0)
+
+    x = torch.randn(2, 17, 64, device="cuda")
+    times = torch.rand(2, 17, device="cuda").cumsum(1)
+    output = model(x, times=times)
+    with torch.no_grad():
+        torch.testing.assert_close(output, baseline(x, times=times), rtol=0, atol=0)
+        caches = [InferenceParams(max_seqlen=17, max_batch_size=2) for _ in range(2)]
+        for start, end in [(0, 16), (16, 17)]:
+            for cache in caches:
+                cache.seqlen_offset = start
+            window = x[:, start:end]
+            clock = times[:, start:end]
+            torch.testing.assert_close(
+                model(window, times=clock, inference_params=caches[0]),
+                baseline(window, times=clock, inference_params=caches[1]),
+                rtol=0, atol=0,
+            )
+    output.square().mean().backward()
+    assert model.conv1d.weight.grad[..., :-1].abs().sum() > 0
+
+
 @pytest.mark.parametrize("options,fallback",[
     ({},False),
     (dict(use_conv=False,dtype=torch.bfloat16),False),

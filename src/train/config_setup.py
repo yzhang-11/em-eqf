@@ -420,6 +420,9 @@ def setup_config(args, device, train_dataloader=None, checkpoint=None, restore_w
             criterion = nn.SmoothL1Loss(**criterion_cfg)
         else:
             raise ValueError(f"Unsupported criterion_name for regression: {criterion_name}")
+        if args.model == "reg_mixer_extreme":
+            from .extreme_window_loss import ExtremeWindowLoss
+            criterion = ExtremeWindowLoss(criterion, model.threshold, model.mag_min, model.mag_range)
         logger.info("Using regression criterion: %s", criterion_name)
         logger.info("Criterion config: %s", criterion_cfg)
 

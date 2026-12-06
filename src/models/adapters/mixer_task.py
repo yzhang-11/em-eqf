@@ -58,7 +58,20 @@ class MixerAdapter:
     # =========================
     # PIPELINE
     # =========================
+    @property
+    def feature_dim(self) -> int:
+        widths = {"mag": 1, "log_inter_times": 1, "loc": 2}
+        return sum(widths[key] for key in self.features_input_keys)
+
+    @staticmethod
+    def _pad_empty_window(batch_tensor: torch.Tensor) -> torch.Tensor:
+        # Match the first padded slot an empty history receives in a mixed batch.
+        if batch_tensor.size(1) == 0:
+            return batch_tensor.new_zeros((batch_tensor.size(0), 1, batch_tensor.size(2)))
+        return batch_tensor
+
     def __call__(self, batch_tensor: torch.Tensor) -> Dict[str, torch.Tensor]:
+        batch_tensor = self._pad_empty_window(batch_tensor)
         arrival_times, arrival_times_nl, mag, loc, inter_times = self._extract_fields(batch_tensor)
         non_pad_mask = self._make_non_pad_mask(arrival_times)
         features = self._build_features(mag, loc, inter_times, non_pad_mask)
@@ -148,7 +161,7 @@ class MixerAdapter:
 
 
     def get_extra_inputs(self, batch_tensor: torch.Tensor) -> Dict[str, torch.Tensor]:
-        return {"event_time": batch_tensor[:, :, 1]}
+        return {"event_time": self._pad_empty_window(batch_tensor)[:, :, 1]}
     
 
     def normalize_magnitude(self, mag: torch.Tensor) -> torch.Tensor:

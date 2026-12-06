@@ -1,3 +1,5 @@
+import math
+
 import torch
 from torch.distributions import constraints
 from torch.distributions.utils import broadcast_all
@@ -23,7 +25,14 @@ class Weibull(Distribution):
 
     def log_survival(self, x):
         x = torch.clamp_min(x, self.eps)
-        return self.scale.neg() * torch.pow(x, self.shape)
+        # Combine the rate with x**shape before exponentiating. The power alone
+        # can overflow even when the cumulative hazard fits in the output dtype.
+        log_h = self.scale.log() + self.shape * x.log()
+        overflow = log_h >= math.log(torch.finfo(log_h.dtype).max)
+        # An unrepresentable hazard gives this component zero mixture weight
+        # in the backward pass. Keep exp's derivative finite on that branch.
+        hazard = log_h.masked_fill(overflow, 0.0).exp()
+        return -hazard.masked_fill(overflow, torch.inf)
 
     def log_prob(self, x):
         return self.log_hazard(x) + self.log_survival(x)

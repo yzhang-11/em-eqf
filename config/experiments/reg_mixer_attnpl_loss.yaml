@@ -1,0 +1,71 @@
+model: reg_mixer_attnpl_t
+base_config: checkpoints/reg_mixer_attnpl_t_20261206-211049/config.yaml
+
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+gpu_ids: [0,1]
+max_parallel: 6
+jobs_per_gpu: 3
+stop_on_error: false
+
+exp_root: experiments
+exp_name: reg_mixer_loss_211049_9_seeds
+run_test: true
+ckpt_select: both
+resume_exp: true
+skip_done: true
+
+grid:
+  name_prefix: reg_loss
+  common:
+    overrides:
+      encoder_learning_rate: 0.0003
+  points:
+    - name: smooth_l1_beta_0p1
+      overrides:
+        criterion_cfg.beta: 0.1
+        encoder_learning_rate: 0.0006
+    - name: smooth_l1_beta_0p3
+      overrides:
+        criterion_cfg.beta: 0.3
+        encoder_learning_rate: 0.0006
+    - name: smooth_l1_beta_0p5
+      overrides:
+        criterion_cfg.beta: 0.5
+        encoder_learning_rate: 0.0006
+    - name: mse
+      overrides:
+        criterion_name: mse
+        criterion_cfg: {}  # MSE 不接收基础配置中的 beta。
+        encoder_learning_rate: 0.0006
+
+    - name: smooth_l1_beta_0p1_enc_lr_3e-4
+      overrides:
+        criterion_cfg.beta: 0.1
+    - name: smooth_l1_beta_0p3_enc_lr_3e-4
+      overrides:
+        criterion_cfg.beta: 0.3
+    - name: smooth_l1_beta_0p5_enc_lr_3e-4
+      overrides:
+        criterion_cfg.beta: 0.5
+    - name: mse_enc_lr_3e-4
+      overrides:
+        criterion_name: mse
+        criterion_cfg: {}
+
+    - name: smooth_l1_beta_0p1_enc_lr_3e-4_alpha_8
+      overrides:
+        criterion_cfg.beta: 0.1
+        mixer_model_config.ssm_cfg.lora.alpha: 8
+    - name: smooth_l1_beta_0p3_enc_lr_3e-4_alpha_8
+      overrides:
+        criterion_cfg.beta: 0.3
+        mixer_model_config.ssm_cfg.lora.alpha: 8
+    - name: smooth_l1_beta_0p5_enc_lr_3e-4_alpha_8
+      overrides:
+        criterion_cfg.beta: 0.5
+        mixer_model_config.ssm_cfg.lora.alpha: 8
+    - name: mse_enc_lr_3e-4_alpha_8
+      overrides:
+        criterion_name: mse
+        criterion_cfg: {}
+        mixer_model_config.ssm_cfg.lora.alpha: 8

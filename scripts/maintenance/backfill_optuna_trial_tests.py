@@ -16,12 +16,13 @@ from config import config_loader
 from src.cli.data_factory import get_model_and_data
 from src.cli.optuna_workflow import (
     cfg_to_dict,
+    _resolve_objective_ckpt_select,
     _resolve_profile_cfg,
     _resolve_search_space,
     _resolve_trial_test_ckpt_selects,
     _resolve_trial_test_top_k,
     _run_trial_auto_tests,
-    set_seed,
+    prepare_trial_args,
 )
 import src.train.config_setup as config_setup
 
@@ -62,32 +63,10 @@ def _select_trials_from_summary(summary: dict, top_k: int):
 
 
 def _build_trial_args(args_base, optuna_cfg, profile_name, trial_number, sampled_params):
-    args_trial = OmegaConf.create(OmegaConf.to_container(args_base, resolve=True))
     profile_cfg = _resolve_profile_cfg(optuna_cfg, profile_name)
-    if "t_elaps_mode" in profile_cfg:
-        args_trial.t_elaps_mode = profile_cfg["t_elaps_mode"]
-    args_trial.epochs = int(optuna_cfg.get("epochs", getattr(args_trial, "epochs", 120)))
-    trial_seed_base = int(optuna_cfg.get("trial_seed_base", getattr(args_trial, "seed", 0)))
-    args_trial.seed = int(trial_seed_base + trial_number)
-    set_seed(
-        args_trial.seed,
-        deterministic=bool(getattr(args_trial, "deterministic", True)),
-        deterministic_warn_only=bool(getattr(args_trial, "deterministic_warn_only", False)),
-        use_deterministic_algorithms=bool(getattr(args_trial, "use_deterministic_algorithms", False)),
-    )
+    args_trial = prepare_trial_args(args_base, optuna_cfg, profile_cfg, trial_number)
     for name, value in sampled_params.items():
-        node = args_trial
-        if "." not in name:
-            setattr(node, name, value)
-            continue
-        parts = name.split(".")
-        for part in parts[:-1]:
-            child = getattr(node, part, None)
-            if child is None:
-                child = OmegaConf.create({})
-                setattr(node, part, child)
-            node = child
-        setattr(node, parts[-1], value)
+        OmegaConf.update(args_trial, name, value, merge=False)
     return args_trial
 
 
@@ -188,7 +167,8 @@ def main():
     )
     ckpt_selects = _resolve_trial_test_ckpt_selects(args_cli, optuna_cfg)
     if not ckpt_selects:
-        ckpt_selects = ["best", "last"]
+        ckpt_selects = ([_resolve_objective_ckpt_select(optuna_cfg)]
+                        if "objective_ckpt_select" in optuna_cfg else ["best", "last"])
     top_k = _resolve_trial_test_top_k(args_cli, optuna_cfg)
     if top_k <= 0:
         top_k = 5
