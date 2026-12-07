@@ -398,7 +398,17 @@ def setup_config(args, device, train_dataloader=None, checkpoint=None, restore_w
     criterion_name = getattr(args, 'criterion_name', None)
     criterion_cfg = getattr(args, 'criterion_cfg', {})
 
-    if args.task_type == "classification":
+    if args.task_type == "joint_forecast":
+        from .joint_forecast_train_step import JointForecastLoss
+        criterion = JointForecastLoss(args)
+        logger.info("Joint forecast loss: mode=%s, regression weight=%s, beta=%s",
+                    args.task_mode, args.regression_weight, criterion.beta)
+    elif args.task_type == "multiwindow_classification":
+        if criterion_name not in (None, "bce") or criterion_cfg:
+            raise ValueError("Multi-window classification uses equal-task BCE with no criterion overrides")
+        criterion = nn.BCEWithLogitsLoss(reduction="none")
+        logger.info("Using per-task masked BCE for multi-window classification")
+    elif args.task_type == "classification":
         criterion, criterion_name, criterion_cfg = _build_classification_criterion(
             criterion_name,
             criterion_cfg,

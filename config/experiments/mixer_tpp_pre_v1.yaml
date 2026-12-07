@@ -1,0 +1,59 @@
+model: mixer_tpp
+base_config: config/mixer_tpp.yaml
+exp_name: mixer_tpp_clf_pre_v1
+seeds: [0]
+
+# Single-layer, minibatch variants of the four clf_pre_v1 pretraining runs.
+# source_run identifies the original checkpoint directory in the clean branch.
+grid:
+  name_prefix: ""
+  common:
+    load_strategy: none
+    overrides:
+      cuda_id: "0"
+      epochs: 2000
+      minibatch_training: true
+      mixer_model_config.n_layer: 1
+      mixer_model_config.attn_layer_idx: []
+      mixer_model_config.ssm_cfg.rotary_emb_scale_base: 8192
+      mixer_model_config.attn_cfg.rotary_emb_scale_base: 8192
+  points:
+    - name: AZDX_v1
+      source_run: mixer_tpp_20260508-182744
+      overrides:
+        dataset: AZDX
+        catalog_cfg: {mag_completeness: 4.75}
+        b_updater_cfg.delta: 0.998
+        predict_b: true
+        use_b_updater: true
+        loss_weights.b_weight: 0.01
+
+    - name: AZDX_minus_b_v1
+      source_run: mixer_tpp_20260510-211348
+      overrides:
+        dataset: AZDX
+        catalog_cfg: {mag_completeness: 4.75}
+        b_updater_cfg.delta: 0.998
+        predict_b: false
+        use_b_updater: false
+        loss_weights.b_weight: 0
+
+    - name: SCEDC_v1
+      source_run: mixer_tpp_20260514-211059
+      overrides:
+        dataset: SCEDC
+        catalog_cfg: {mag_completeness: 2.0}
+        b_updater_cfg.delta: 0.98
+        predict_b: true
+        use_b_updater: true
+        loss_weights.b_weight: 0.01
+
+    - name: SCEDC_minus_b_v1
+      source_run: mixer_tpp_20260514-211318
+      overrides:
+        dataset: SCEDC
+        catalog_cfg: {mag_completeness: 2.0}
+        b_updater_cfg.delta: 0.98
+        predict_b: false
+        use_b_updater: false
+        loss_weights.b_weight: 0

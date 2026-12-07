@@ -1,0 +1,30 @@
+model: clf_mixer_attnpl_t
+base_config: config/clf_mixer_attnpl_t.yaml
+
+pair_mode: true
+tfs: [10, 20, 30, 60, 90]
+mfs: [4.0, 4.5, 4.5, 5.0, 5.5]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7]
+twindow: 180
+dt: 10
+context_len: 0
+
+# 只改变窗口、震级阈值和 seed，沿用主配置的损失函数和采样方式。
+apply_ref_profile: false
+alpha_by_tf: {}
+clear_criterion_for_unmapped_tf: false
+set:
+  resume_path: null
+  freeze_parts: [encoder]
+  mixer_model_config.n_layer: 1
+  mixer_model_config.attn_layer_idx: []
+
+gpu_ids: [0, 1]
+jobs_per_gpu: 3
+max_parallel: 6
+exp_root: experiments
+exp_name: clf_single_layer_windows_scratch_frozen
+run_test: true
+ckpt_select: best
+resume_exp: true
+skip_done: true

@@ -1,0 +1,129 @@
+model: reg_mixer_attnpl_t
+base_config: config/reg_mixer_attnpl_t.yaml
+
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+gpu_ids: [0, 1]
+max_parallel: 6
+jobs_per_gpu: 3
+stop_on_error: false
+
+exp_root: experiments
+exp_name: reg_mixer_full_conv_233001_9_seeds
+run_test: true
+ckpt_select: last
+resume_exp: true
+skip_done: true
+
+grid:
+  name_prefix: full_conv
+  common:
+    source_run: experiments/reg_mixer_attnpl_t_optuna/20261206-233001
+    source_profile: full_conv
+    overrides:
+      resume_path: ./checkpoints/mixer_tpp_20261205-122617/last_model_1.pth
+      load_specific_parts: [base_model.encoder]
+      freeze_parts: []
+      exclude_freeze_parts: []
+      encoder_param_keywords: [base_model.encoder]
+      mixer_model_config.ssm_cfg.lora: null
+      mixer_model_config.ssm_cfg.use_conv: true
+      mixer_model_config.ssm_cfg.d_conv: 4
+      mixer_model_config.ssm_cfg.conv_init: identity
+      epochs: 140
+  # 三组源配置按 seed 4 的 last RMSE 筛选。原有名称保留，用于复用已完成的 identity 实验。
+  points:
+    - name: trial_0014
+      source_trial: 14
+      overrides: &trial_0014_lr
+        encoder_learning_rate: 0.0006
+        learning_rate: 0.001
+    - name: trial_0010
+      source_trial: 10
+      overrides: &trial_0010_lr
+        encoder_learning_rate: 0.0006
+        learning_rate: 0.0005
+    - name: trial_0010_60ep
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_lr
+        epochs: 60
+    - name: trial_0010_40ep
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_lr
+        epochs: 40
+    - name: trial_0010_30ep
+      source_trial: 10
+      overrides: &trial_0010_30ep
+        <<: *trial_0010_lr
+        epochs: 30
+    - name: trial_0010_30ep_pretrain_20260508_input_layer0
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_30ep
+        resume_path: ./checkpoints/mixer_tpp_20260508-182744/last_model_1.pth
+        load_specific_parts: [base_model.encoder.input_proj, base_model.encoder.layers.0]
+    - name: trial_0010_30ep_shuffle
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_lr
+        epochs: 30
+        train_shuffle: true
+        train_shuffle_seed: 0  # 各模型 seed 共用每一轮的窗口排列。
+    - name: trial_0010_lora_conv_40ep
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_lr
+        epochs: 40
+        mixer_model_config.ssm_cfg.lora: {rank: 8, alpha: 16}
+        freeze_parts: [base_model.encoder]
+        exclude_freeze_parts: [.lora_, .mixer.conv1d.]
+        encoder_param_keywords: [.lora_, .mixer.conv1d.]
+    - name: trial_0007
+      source_trial: 7
+      overrides: &trial_0007_lr
+        encoder_learning_rate: 0.0003
+        learning_rate: 0.001
+
+    # null 使用 Conv1d 默认随机初始化，卷积继续参与全量微调。
+    - name: trial_0014_random_init
+      source_trial: 14
+      overrides:
+        <<: *trial_0014_lr
+        mixer_model_config.ssm_cfg.conv_init: null
+    - name: trial_0010_random_init
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_lr
+        mixer_model_config.ssm_cfg.conv_init: null
+    - name: trial_0007_random_init
+      source_trial: 7
+      overrides:
+        <<: *trial_0007_lr
+        mixer_model_config.ssm_cfg.conv_init: null
+
+    # 复用 20261204-165920 的训练配置，编码器权重加载沿用 common。
+    - name: ref_20261204_165920
+      source_run: checkpoints/reg_mixer_attnpl_t_20261204-165920
+      source_profile: null
+      overrides: &ref_20261204_165920_training
+        mixer_model_config.use_residual: true
+        mixer_model_config.ssm_cfg.conv_init: null
+        time_bias_type: log
+        criterion_cfg.beta: 0.3
+        learning_rate: 0.001
+        encoder_learning_rate: 0.0004
+        encoder_param_keywords: [base_model.encoder.input_proj, base_model.encoder.layers.0]
+        scheduler_type: step_warmup
+        step_lr_step_size_ratio: 0.2
+        step_lr_gamma: 0.5
+        epochs: 150
+        save_epochs: [60, 80, 100, 120, 140]
+
+    - name: ref_20261204_165920_pretrain_20260508_input_layer0
+      source_run: checkpoints/reg_mixer_attnpl_t_20261204-165920
+      source_profile: null
+      overrides:
+        <<: *ref_20261204_165920_training
+        resume_path: ./checkpoints/mixer_tpp_20260508-182744/last_model_1.pth
+        load_specific_parts: [base_model.encoder.input_proj, base_model.encoder.layers.0]

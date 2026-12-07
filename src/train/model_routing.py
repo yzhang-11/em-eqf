@@ -12,6 +12,7 @@ CLASSIFIER_MODELS = {
     "classifier_stm_s",
     "clf_tm_cv_attnpl_t",
     "clf_mixer_attnpl_t",
+    "clf_mixer_multiwindow",
     "clf_rnn",
 }
 
@@ -51,6 +52,8 @@ TPP_M_MODELS = {
 
 
 def get_model_family(model_name):
+    if model_name == "joint_mixer_forecast":
+        return "joint_forecast"
     if model_name in CLASSIFIER_MODELS:
         return "classifier"
     if model_name in REGRESSOR_MODELS:
@@ -63,8 +66,11 @@ def get_model_family(model_name):
 
 
 def get_train_step_module(model_name):
+    if model_name == "clf_mixer_multiwindow":
+        return "multiwindow_train_step"
     family = get_model_family(model_name)
     family_to_module = {
+        "joint_forecast": "joint_forecast_train_step",
         "classifier": "classifier_train_step",
         "regressor": "regressor_train_step",
         "tpp": "tpp_train_step",

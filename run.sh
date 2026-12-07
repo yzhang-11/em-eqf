@@ -10,6 +10,8 @@ python main.py --model classifier_tm_s --mode train
 python main.py --model clf_tm_attnpl --mode train
 python main.py --model clf_tm_attnpl_t --mode test  --checkpoint ./checkpoints/clf_mixer_attnpl_t_20250908-202537
 python main.py --model clf_mixer_attnpl_t --mode test --checkpoint experiments/clf_trainhp/hp_lr0p0006_wd0p01_warmup_linear_decay_wr0p1_bs64/runs/tf_90_mf_5p5_seed_1
+python main.py --model clf_mixer_multiwindow --mode test --config config/clf_mixer_multiwindow.yaml \
+    --checkpoint_dir experiments/clf_mixer_multiwindow_pretrain_20261205_bce/runs/joint_seed_1 --ckpt_select best
 python main.py --model clf_rnn 
 python main.py --model thp --mode train
 python main.py --model rtpp --mode test --checkpoint ./checkpoints/rtpp_20250907-144043

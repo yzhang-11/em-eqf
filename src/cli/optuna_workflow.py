@@ -5,6 +5,7 @@ by the `--mode optuna` entrypoint, including search-space sampling, objective
 construction, profile resolution, study creation, and summary export.
 """
 
+import asyncio
 import json
 import logging
 import math
@@ -20,6 +21,7 @@ import src.train.config_setup as config_setup
 import src.train.trainer as trainer
 from src.utils.utils import set_seed
 from .data_factory import get_model_and_data
+from .optuna_gpu import gpu_slots, run_gpu_trials
 from .workflows import load_resume_checkpoint
 
 LOGGER = logging.getLogger(__name__)
@@ -268,6 +270,8 @@ def export_optuna_study_summary(study, output_path, *, profile_name=None, top_k=
 
 def _eval_val_metrics_for_optuna(train_step, args_trial, model, criterion, val_loader, device, trial_dir):
     task_type = str(getattr(args_trial, "task_type", "")).strip().lower()
+    if task_type in {"multiwindow_classification", "joint_forecast"}:
+        return train_step.validate(val_loader, model, criterion, device)[1]
     if task_type == "tpp":
         test_nll_kwargs = {
             "reduction": getattr(args_trial, "loss_reduction", None),
@@ -467,6 +471,11 @@ def _run_trial_auto_tests(*, train_step, args_trial, model, criterion, train_loa
             }
             if task_type == "classification":
                 test_kwargs["threshold"] = None
+            elif task_type in {"multiwindow_classification", "joint_forecast"}:
+                from .common import resolve_test_threshold
+                if task_type != "joint_forecast" or args_trial.task_mode != "regression":
+                    test_kwargs["threshold"] = resolve_test_threshold(None, checkpoint)
+                test_kwargs.update(train_loader=train_loader, val_loader=val_loader)
             _test_loss, metrics = train_step.test(**test_kwargs)
             if hasattr(train_step, "visualize_results"):
                 try:
@@ -822,10 +831,13 @@ def run_optuna(args_cli, args, device):
     trial_test_top_k = runtime["trial_test_top_k"]
     multi_profile = len(profile_names) > 1
     dry_run = bool(getattr(args_cli, "optuna_dry_run", False))
+    slots = gpu_slots(args_cli, args)
     mixer_cfg = cfg_to_dict(getattr(args, "mixer_model_config", {}))
     ssm_cfg = cfg_to_dict(mixer_cfg.get("ssm_cfg", {}))
     ssm_layer = str(ssm_cfg.get("layer", "")).strip().lower()
-    if (not dry_run) and n_jobs > 1 and "mamba" in ssm_layer:
+    if slots:
+        n_jobs = 1  # Each subprocess evaluates one trial.
+    elif (not dry_run) and n_jobs > 1 and "mamba" in ssm_layer:
         LOGGER.warning(
             "Detected Mamba-based encoder (ssm layer=%s). "
             "To avoid Triton autotuner concurrency crashes on single-process multi-trial runs, "
@@ -873,18 +885,18 @@ def run_optuna(args_cli, args, device):
             study.study_name,
             storage,
         )
-        study.optimize(
-            lambda trial, _profile=profile_name: objective_fn(
-                trial,
-                args,
-                args_cli,
-                device,
-                optuna_cfg,
-                profile_name=_profile,
-            ),
-            n_trials=n_trials,
-            n_jobs=n_jobs,
-        )
+        if slots:
+            LOGGER.info("GPU process scheduling | slots=%s | trials per profile=%d", slots, n_trials)
+            search_space = _resolve_search_space(optuna_cfg, _resolve_profile_cfg(optuna_cfg, profile_name))
+            asyncio.run(run_gpu_trials(study, slots, n_trials, args, args_cli, profile_name, search_space))
+        else:
+            study.optimize(
+                lambda trial, _profile=profile_name: objective_fn(
+                    trial, args, args_cli, device, optuna_cfg, profile_name=_profile,
+                ),
+                n_trials=n_trials,
+                n_jobs=n_jobs,
+            )
 
         if (not dry_run) and trial_test_top_k > 0:
             _run_profile_topk_auto_tests(

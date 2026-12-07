@@ -11,6 +11,12 @@ from src.train.model_routing import get_model_family, get_train_step_module
 
 def get_data_preparation_fn(model_name):
     model_name = model_name.lower()
+    if model_name == "joint_mixer_forecast":
+        from src.data.preparation_modules.joint_forecast import prepare_joint_data
+        return prepare_joint_data
+    if model_name == "clf_mixer_multiwindow":
+        from src.data.preparation_modules.multiwindow import prepare_multiwindow_data
+        return prepare_multiwindow_data
     if model_name == "lstm":
         return prepare_data_lstm
     if model_name == "lstm_legacy":

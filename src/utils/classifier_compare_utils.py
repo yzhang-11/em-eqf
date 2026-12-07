@@ -222,7 +222,7 @@ def paired_metric_bootstrap(
     )
 
 
-def _default_window_model_rows(
+def window_model_rows(
     window_row: Mapping[str, Any],
     *,
     left_model_name: str = "RF",
@@ -319,7 +319,7 @@ def build_classification_bootstrap_export_rows(
         model_rows = (
             dict(window_model_rows_getter(window_row))
             if window_model_rows_getter is not None
-            else _default_window_model_rows(window_row)
+            else window_model_rows(window_row)
         )
         model_names = list(model_rows.keys())
         if len(model_names) == 0:
@@ -793,7 +793,11 @@ def build_rf_em_window_ci_cache(
     auc_seed_base: int = 500,
     ap_seed_base: int = 700,
 ) -> list[dict[str, tuple[np.ndarray, np.ndarray, np.ndarray] | tuple[float, float]]]:
-    """Build CI cache for RF/EM-style faceted ROC/PR notebook plots.
+    """Build paired intervals for RF/classifier ROC and PR figures.
+
+    With hierarchical resampling, ensemble mode aggregates the resampled
+    probabilities before computing each curve and score. Mean mode averages
+    the curves and scores computed separately for each sampled seed.
 
     Each returned element contains:
     - ``roc_rf``, ``roc_em``, ``pr_rf``, ``pr_em``: ``(grid, ci_low, ci_high)``
@@ -803,7 +807,7 @@ def build_rf_em_window_ci_cache(
     ci_cache: list[dict[str, tuple[np.ndarray, np.ndarray, np.ndarray] | tuple[float, float]]] = []
 
     for i, row in enumerate(plot_results):
-        model_rows = _default_window_model_rows(
+        model_rows = window_model_rows(
             row,
             left_model_name=left_model_name,
             right_model_name=right_model_name,
@@ -839,6 +843,7 @@ def build_rf_em_window_ci_cache(
                     model_seed_predictions=model_seed_predictions,
                     curve="roc",
                     config=bootstrap_preset.curve_config(seed=int(roc_seed_base + i)),
+                    point_estimate_mode=point_estimate_mode, seed_aggregation=seed_aggregation,
                 )
             )
             pr_result: MultiModelCurveBootstrapResult = (
@@ -847,6 +852,7 @@ def build_rf_em_window_ci_cache(
                     model_seed_predictions=model_seed_predictions,
                     curve="pr",
                     config=bootstrap_preset.curve_config(seed=int(pr_seed_base + i)),
+                    point_estimate_mode=point_estimate_mode, seed_aggregation=seed_aggregation,
                 )
             )
         else:
@@ -861,6 +867,7 @@ def build_rf_em_window_ci_cache(
                 model_predictions=model_predictions,
                 curve="pr",
                 config=bootstrap_preset.curve_config(seed=int(pr_seed_base + i)),
+                step_pr=point_estimate_mode == "ensemble",
             )
 
         auc_result = paired_metric_bootstrap(

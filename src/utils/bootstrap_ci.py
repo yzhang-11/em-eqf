@@ -755,6 +755,7 @@ def _curve_to_grid(
     *,
     curve: CurveType,
     grid: np.ndarray,
+    step_pr: bool = False,
 ) -> np.ndarray:
     """Project one ROC/PR curve to a fixed grid for envelope aggregation."""
 
@@ -767,6 +768,9 @@ def _curve_to_grid(
 
     if curve == "pr":
         precision, recall, _ = precision_recall_curve(y_true.astype(int), y_prob)
+        if step_pr:
+            indices = np.searchsorted(-recall, -grid, side="right") - 1
+            return precision[indices]
         if recall[0] > recall[-1]:
             recall = recall[::-1]
             precision = precision[::-1]
@@ -888,6 +892,7 @@ def bootstrap_multi_model_curve_ci(
     curve: CurveType = "roc",
     config: BootstrapConfig | None = None,
     grid_n: int = 201,
+    step_pr: bool = False,
 ) -> MultiModelCurveBootstrapResult:
     """Paired bootstrap curve CI for multiple models on aligned samples.
 
@@ -921,7 +926,7 @@ def bootstrap_multi_model_curve_ci(
         for name in model_names:
             yp = pred_map[name][idx]
             try:
-                batch_curves[name] = _curve_to_grid(yt, yp, curve=curve, grid=grid)
+                batch_curves[name] = _curve_to_grid(yt, yp, curve=curve, grid=grid, step_pr=step_pr)
             except Exception:
                 failed = True
                 break
@@ -978,22 +983,24 @@ def bootstrap_multi_model_curve_ci_hierarchical(
     curve: CurveType = "roc",
     config: BootstrapConfig | None = None,
     grid_n: int = 201,
+    point_estimate_mode: PointEstimateMode = "mean",
+    seed_aggregation: SeedAggregationMethod = "mean",
 ) -> MultiModelCurveBootstrapResult:
     """Paired hierarchical bootstrap curve CI over ``seed + sample``.
 
     Workflow per resample:
     1) Sample seed indices with replacement (shared across all models).
     2) Sample observation indices according to ``config.sampling``.
-    3) For each model, compute one curve per sampled seed, interpolate to a
-       shared grid, then average those seed-level curves.
-
-    This aligns curve CI construction with seed-wise mean metric estimation.
+    3) In mean mode, average the sampled seed curves on a shared grid.
+       In ensemble mode, aggregate their probabilities first and draw one curve.
     """
     cfg = config or BootstrapConfig(n_resamples=400)
     if cfg.n_resamples <= 0:
         raise ValueError("config.n_resamples must be positive.")
     if grid_n <= 1:
         raise ValueError("grid_n must be greater than 1.")
+    if point_estimate_mode not in ("ensemble", "mean"):
+        raise ValueError(f"Unknown curve point estimate mode: {point_estimate_mode}")
 
     y_true_arr, seed_pred_map, n_seeds = _prepare_multi_model_seed_predictions(
         y_true,
@@ -1021,9 +1028,12 @@ def bootstrap_multi_model_curve_ci_hierarchical(
         failed = False
         for name in model_names:
             seed_matrix = seed_pred_map[name][seed_idx][:, obs_idx]
+            if point_estimate_mode == "ensemble":
+                seed_matrix = _aggregate_seed_prediction_matrix(seed_matrix, method=seed_aggregation)[None, :]
             try:
                 seed_curves = [
-                    _curve_to_grid(yt, seed_matrix[row_idx], curve=curve, grid=grid)
+                    _curve_to_grid(yt, seed_matrix[row_idx], curve=curve, grid=grid,
+                                   step_pr=point_estimate_mode == "ensemble")
                     for row_idx in range(seed_matrix.shape[0])
                 ]
             except Exception:

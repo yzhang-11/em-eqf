@@ -1,0 +1,23 @@
+# Run from the repository root in the fa_mamba_clean environment:
+# python scripts/run/run_clf_grid_five_experiments.py --exp_config config/experiments/clf_pre_v1_ctx0_dates/grid.yaml --exp_root experiments/clf_pre_v1_ctx0_dates --exp_name_suffix v1_ctx0_dates
+model: clf_mixer_attnpl_t
+base_config: config/experiments/clf_pre_v1_ctx0_dates/clf_mixer_attnpl_t.yaml
+pair_mode: true
+tfs: [10, 20, 30, 60, 90]
+mfs: [4.0, 4.5, 4.5, 5.0, 5.5]
+twindow: 180
+dt: 10
+context_len: 0
+
+apply_ref_profile: false
+clear_criterion_for_unmapped_tf: true
+alpha_by_tf: {10: 0.5, 20: 0.5, 30: 0.5, 60: 0.5, 90: 0.75}
+use_sampler_by_tf: {10: true, 90: true}
+set_by_tf:
+  10: {batch_size: 64}
+  90: {batch_size: 64}
+
+gpu_ids: [0, 1]
+max_parallel: 6
+jobs_per_gpu: 3
+stop_on_error: false

@@ -55,6 +55,9 @@ def build_parser():
     parser.add_argument("--optuna_study_name", type=str, default=None, help="Override Optuna study name")
     parser.add_argument("--optuna_sampler_seed", type=int, default=None, help="Override Optuna sampler seed")
     parser.add_argument("--optuna_n_jobs", type=int, default=None, help="Parallel trials per process for Optuna (thread-based).")
+    parser.add_argument("--gpu_ids", help="Comma-separated visible GPU indices for Optuna trial processes")
+    parser.add_argument("--max_parallel", type=int, help="Maximum simultaneous Optuna trial processes")
+    parser.add_argument("--jobs_per_gpu", type=int, help="Maximum Optuna trial processes per GPU")
     parser.add_argument(
         "--optuna_trial_test_ckpt_selects",
         type=str,
@@ -109,6 +112,16 @@ def parse_and_prepare_runtime(argv=None):
         args.save_dir = args_cli.checkpoint_dir or find_latest_model_path(args_cli.model)
 
     args.cuda = torch.cuda.is_available()
+    if args_cli.mode == "optuna":
+        from .optuna_gpu import gpu_slots
+
+        slots = gpu_slots(args_cli, args)
+        if slots:
+            if args_cli.optuna_dry_run:
+                args.cuda = False
+            elif max(slots) >= torch.cuda.device_count():
+                parser.error(f"Optuna GPU slots {slots} exceed the {torch.cuda.device_count()} visible CUDA devices")
+            args.cuda_id = str(slots[0])
     device = torch.device(f"cuda:{args.cuda_id}" if args.cuda else "cpu")
     if args.cuda:
         # Triton launches Mamba kernels on the current CUDA device.
@@ -140,6 +153,9 @@ def resolve_test_threshold(args_cli, checkpoint):
 
     if isinstance(checkpoint, dict):
         val_metrics = checkpoint.get("val_metrics", {})
+        if hasattr(hp, "get") and hp.get("task_type") in {"multiwindow_classification", "joint_forecast"}:
+            return {key.removesuffix("/threshold"): value for key, value in val_metrics.items()
+                    if key.endswith("/threshold")}
         if isinstance(val_metrics, dict) and "threshold" in val_metrics:
             threshold = val_metrics["threshold"]
             LOGGER.info("Using threshold %s from checkpoint val_metrics for testing.", threshold)

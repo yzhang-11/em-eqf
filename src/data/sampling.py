@@ -6,6 +6,25 @@ from torch.utils.data import Sampler
 logger = logging.getLogger(__name__)
 
 
+class EpochShuffleSampler(Sampler[int]):
+    """Visit every window once in a reproducible order for each epoch."""
+
+    def __init__(self, dataset, seed: int):
+        self.size = len(dataset)
+        self.seed = int(seed)
+        self.epoch = 0
+
+    def set_epoch(self, epoch: int) -> None:
+        self.epoch = int(epoch)
+
+    def __iter__(self):
+        generator = torch.Generator().manual_seed(self.seed + self.epoch)
+        return iter(torch.randperm(self.size, generator=generator).tolist())
+
+    def __len__(self) -> int:
+        return self.size
+
+
 class EpochAwareWeightedRandomSampler(Sampler[int]):
     def __init__(
         self,

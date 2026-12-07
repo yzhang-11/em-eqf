@@ -306,6 +306,7 @@ def get_dataloader(
     seed: int | None = None,
     persistent_workers: bool = False,
     dtype=torch.float32,
+    collate_batch=collate_fn,
 ):
     if task_type == 'classification':
         pos_count, neg_count = count_pos_neg(dataset)
@@ -349,7 +350,7 @@ def get_dataloader(
         num_workers=int(num_workers),
         pin_memory=bool(pin_memory),
         batch_size=batch_size,
-        collate_fn=partial(collate_fn, dtype=dtype),
+        collate_fn=partial(collate_batch, dtype=dtype),
         shuffle=shuffle,
         sampler=sampler,
         worker_init_fn=_seed_worker if seed is not None else None,

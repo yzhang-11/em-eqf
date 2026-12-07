@@ -1,6 +1,13 @@
 from .registry import ModelBuilder
 
 
+@ModelBuilder.register("joint_mixer_forecast")
+class JointMixerForecastBuilder(ModelBuilder):
+    def __call__(self, args, device):
+        from src.models.joint_forecast import JointMixerForecast
+        return JointMixerForecast(args, device)
+
+
 @ModelBuilder.register("reg_baselines")
 class RegressionBaselinesBuilder(ModelBuilder):
     def __call__(self, args, device):

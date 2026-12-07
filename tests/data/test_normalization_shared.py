@@ -72,6 +72,28 @@ def test_persistence_residual_uses_training_stats_and_decodes_by_window(event_da
     assert event_dataset().use_persistence_residual([0], 5, 9)["scale"] == 1.
 
 
+def test_collect_predictions_restores_window_order_after_shuffling(event_dataset):
+    import torch
+    from src.data.event_loader import collate_fn
+    from src.data.sampling import EpochShuffleSampler
+    from src.train.regressor_train_step import collect_predictions
+
+    class MagnitudeModel(torch.nn.Module):
+        def forward(self, x):
+            return x[:, :, 2].sum(dim=1)
+
+    dataset = event_dataset()
+    sampler = EpochShuffleSampler(dataset, seed=0)
+    assert list(sampler) != list(range(len(dataset)))
+    kwargs = dict(batch_size=2, collate_fn=collate_fn)
+    ordered = torch.utils.data.DataLoader(dataset, **kwargs)
+    shuffled = torch.utils.data.DataLoader(dataset, sampler=sampler, **kwargs)
+    model = MagnitudeModel()
+    expected = collect_predictions(ordered, model, "cpu")
+    actual = collect_predictions(shuffled, model, "cpu")
+    np.testing.assert_array_equal(actual, expected)
+
+
 @pytest.mark.parametrize("weight", [0., .1, 1.])
 def test_blend_uses_physical_peak_and_falls_back_to_direct(event_dataset, weight, tmp_path, monkeypatch):
     import torch

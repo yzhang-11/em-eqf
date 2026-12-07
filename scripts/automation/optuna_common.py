@@ -72,6 +72,9 @@ def build_profiles_runner_parser(*, description: str, default_model: str, defaul
     parser.add_argument("--optuna_sampler_seed", type=int, default=None, help="Override Optuna sampler seed.")
     parser.add_argument("--optuna_storage", type=str, default=None, help="Override Optuna storage URI/path.")
     parser.add_argument("--optuna_n_jobs", type=int, default=None, help="Override parallel trial workers per process.")
+    parser.add_argument("--gpu_ids", help="Comma-separated visible GPU indices for trial processes")
+    parser.add_argument("--max_parallel", type=int, help="Maximum simultaneous trial processes")
+    parser.add_argument("--jobs_per_gpu", type=int, help="Maximum trial processes per GPU")
     parser.add_argument(
         "--optuna_trial_test_ckpt_selects",
         type=str,
@@ -129,6 +132,10 @@ def run_optuna_profiles(args):
             cmd.extend(["--optuna_storage", str(args.optuna_storage)])
         if args.optuna_n_jobs is not None:
             cmd.extend(["--optuna_n_jobs", str(args.optuna_n_jobs)])
+        for key in ("gpu_ids", "max_parallel", "jobs_per_gpu"):
+            value = getattr(args, key)
+            if value is not None:
+                cmd.extend([f"--{key}", str(value)])
         if args.optuna_trial_test_ckpt_selects is not None:
             cmd.extend(["--optuna_trial_test_ckpt_selects", str(args.optuna_trial_test_ckpt_selects)])
         if args.optuna_trial_test_top_k is not None:
@@ -238,4 +245,6 @@ def run_optuna_profiles(args):
             f"profile={best_overall['profile']} "
             f"best_value={best_overall['best_value']:.6f} {metrics}".rstrip()
         )
+    if any(row["return_code"] for row in detail_rows):
+        raise SystemExit(1)
 

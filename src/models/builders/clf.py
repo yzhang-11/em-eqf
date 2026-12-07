@@ -544,6 +544,7 @@ class LSTMLegacyBuilder(ModelBuilder):
         )
 
 
+@ModelBuilder.register("clf_mixer_multiwindow")
 @ModelBuilder.register("clf_mixer_attnpl_t")
 class ClfMixerAttnPlTBuilder(ModelBuilder):
     def __call__(self, args, device):
@@ -558,9 +559,10 @@ class ClfMixerAttnPlTBuilder(ModelBuilder):
         adapter = MixerAdapter(args)
         base_model, extractor, head_input_dim = build_mixer_readout(encoder, adapter, args, device)
 
+        multiwindow = getattr(args, "model", None) == "clf_mixer_multiwindow"
         head = TaskHead(
             input_dim=head_input_dim,
-            output_dim=args.mlp_out,
+            output_dim=len(args.forecast_tasks) if multiwindow else args.mlp_out,
             head_type="mlp",
             hidden_layers=args.mlp_hdw,
             dropout=args.mlp_dropout,

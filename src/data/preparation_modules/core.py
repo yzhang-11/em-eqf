@@ -3,9 +3,18 @@ from omegaconf import OmegaConf
 from src.data.event_pipeline import load_event_windows_for_task
 from src.data.normalization import resolve_magnitude_bounds
 from src.data.preprocessing import calculate_catalog_statistics
+from src.data.sampling import EpochShuffleSampler
 
 from .common import (_loader_runtime_kwargs, _maybe_apply_train_subset, _resolve_subset_base_indices,
                      _split_with_event_loader, _window_options)
+
+
+def set_catalog_statistics(args, df, fit_end):
+    fit_catalog = df if fit_end is None else df.loc[df.t < fit_end]
+    args.stats = OmegaConf.create(calculate_catalog_statistics(fit_catalog))
+    if fit_end is not None:
+        args.normalization_fit_end = fit_end
+        args.input_source_sha256 = df.attrs["source_sha256"]
 
 
 def prepare_data(args, base_dir):
@@ -25,12 +34,7 @@ def prepare_data(args, base_dir):
         **_window_options(args),
     )
     df = event_bundle.df
-    fit_end = _window_options(args).get("fit_end")
-    statistics = calculate_catalog_statistics(df if fit_end is None else df.loc[df.t < fit_end])
-    if fit_end is not None:
-        args.normalization_fit_end = fit_end
-        args.input_source_sha256 = df.attrs["source_sha256"]
-    args.stats = OmegaConf.create(statistics)
+    set_catalog_statistics(args, df, _window_options(args).get("fit_end"))
 
     dataset = loader.EventDataset(
         event_bundle.array_dict,
@@ -63,6 +67,13 @@ def prepare_data(args, base_dir):
 
     if getattr(args, 'use_sampler', False) and args.task_type == "classification":
         sampler = loader.get_balanced_sampler(train_set, seed=getattr(args, "seed", 0))
+    elif (
+        args.task_type == "regression"
+        and getattr(args, "train_shuffle", False)
+        and getattr(args, "model", None) != "reg_baselines"
+    ):
+        shuffle_seed = getattr(args, "train_shuffle_seed", getattr(args, "seed", 0))
+        sampler = EpochShuffleSampler(train_set, seed=shuffle_seed)
     else:
         sampler = None
 

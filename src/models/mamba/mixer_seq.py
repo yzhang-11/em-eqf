@@ -414,15 +414,16 @@ class MixerModelWrapper(nn.Module):
         self.input_adapter = input_adapter 
         self.device = device
 
-    def _prepare_inputs(self, batch):
+    def _prepare_inputs(self, batch, input_adapter=None):
         assert batch.device == self.device, f"Input tensor on {batch.device}, but model on {self.device}"
         batch = batch.to(self.device)
-        inputs = self.input_adapter(batch)
+        adapter = self.input_adapter if input_adapter is None else input_adapter
+        inputs = adapter(batch)
         inputs["features"] = inputs["features"].to(dtype=next(self.encoder.parameters()).dtype)
         return inputs
 
-    def forward(self, batch, inference_params=None):
-        inputs = self._prepare_inputs(batch)
+    def forward(self, batch, inference_params=None, *, input_adapter=None):
+        inputs = self._prepare_inputs(batch, input_adapter)
         out = self.encoder(**inputs, inference_params=inference_params)
         if "non_pad_mask" in inputs:
             non_pad_mask = inputs["non_pad_mask"]

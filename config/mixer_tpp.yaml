@@ -29,7 +29,7 @@ mixer_model_config:
   input_dim: 1
   dropout_prob: 0.1
   d_model: 64
-  n_layer: 2
+  n_layer: 1
   d_intermediate: 128       # 通常为 d_model 的 4 倍，设置为 0 可禁用 MLP
    # 输入投影层配置：linear 或 mlp
   input_proj_type: mlp
@@ -73,7 +73,7 @@ num_components: 32
 dim: 1
 epochs: 2000
 save_dir: null
-cuda_id: "0"
+cuda_id: "1"
 
 
 # 数据与控制参数

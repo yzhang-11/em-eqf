@@ -4,6 +4,7 @@ import numpy as np
 from tqdm import tqdm
 from src.utils.metrics import regression_metrics, log_metrics, plot_regression_scatter, plot_regression_series
 from src.data.preparation_modules.common import _resolve_subset_base_indices
+from src.data.sampling import EpochShuffleSampler
 from src.models.regression_baselines import RegressionBaselines
 from .extreme_window_loss import ExtremeWindowLoss
 from .trainer import step_scheduler
@@ -41,6 +42,15 @@ def _metric_values(dataset, targets, predictions, *, physical=False):
                 dataset.inverse_normalize_label(predictions, persistence))
     if physical and hasattr(dataset, "inverse_normalize_label"):
         return dataset.inverse_normalize_label(targets), dataset.inverse_normalize_label(predictions)
+    return targets, predictions
+
+
+def _restore_window_order(loader, targets, predictions):
+    sampler = getattr(loader, "sampler", None)
+    if isinstance(sampler, EpochShuffleSampler):
+        # EpochShuffleSampler replays the exact permutation used by this pass.
+        order = np.argsort(list(sampler))
+        return targets[order], predictions[order]
     return targets, predictions
 
 
@@ -106,8 +116,7 @@ def train(
   
     all_node_preds = np.concatenate(all_node_preds, axis=0)
     all_node_targets = np.concatenate(all_node_targets, axis=0)
-
-
+    all_node_targets, all_node_preds = _restore_window_order(data_loader, all_node_targets, all_node_preds)
     metrics = regression_metrics(*_metric_values(dataset, all_node_targets, all_node_preds),
                                  include_dtw=False, include_rank=False)
     log_metrics(metrics, prefix="Training")
@@ -217,7 +226,7 @@ def collect_predictions(loader,model,device):
             y_true.extend(labels)
             y_pred.extend(preds)
 
-    return np.array(y_true), np.array(y_pred)
+    return _restore_window_order(loader, np.array(y_true), np.array(y_pred))
 
 
 def get_data_dict(loaders, model, device):

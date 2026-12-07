@@ -11,6 +11,7 @@ from sklearn.metrics import (
     confusion_matrix,
 )
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 import seaborn as sns
 from scipy.stats import binom
 from tqdm import tqdm
@@ -109,138 +110,95 @@ def compute_confidence(N, m, b):
     """calculate the confidence of getting at least m correct predictions by chance in N trials with success probability b"""
     return binom.cdf(m - 1, N, b)
 
-def plot_and_save_roc_curve(targets, preds, auc_value, save_dir, filename="roc_curve.png"):
-    """
-    Plot and save the ROC curve image.
+def _classification_axes(show, figsize=None):
+    # A standalone figure can be saved in a batch job without opening a window.
+    figure = plt.figure(figsize=figsize) if show else Figure(figsize=figsize)
+    return figure.subplots()
 
-    Parameters:
-    - targets: numpy array, true labels
-    - preds: numpy array, predicted values (probabilities)
-    - auc_value: float, AUC metric value
-    - save_dir: str, directory to save the image
-    - filename: str, name of the image file
-    """
-    try:
-        fpr, tpr, _ = roc_curve(targets, preds)
-        plt.figure()
-        plt.plot(fpr, tpr, label=f"ROC Curve (AUC = {auc_value:.4f})")
-        plt.plot([0, 1], [0, 1], 'k--')
-        plt.xlabel('False Positive Rate')
-        plt.ylabel('True Positive Rate')
-        plt.title('Receiver Operating Characteristic (ROC)')
-        plt.legend(loc='lower right')
-        plt.grid(True)
-        plt.tight_layout()
 
-        os.makedirs(save_dir, exist_ok=True)
-        save_path = os.path.join(save_dir, filename)
-        plt.savefig(save_path)
-        logger.info("ROC curve saved to %s", save_path)
+def _save_classification_plot(ax, path, show):
+    ax.figure.tight_layout()
+    if path is not None:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        ax.figure.savefig(path)
+        logger.info("Saved classification plot to %s", path)
+    if show:
         plt.show()
+
+
+def plot_and_save_roc_curve(targets, preds, auc_value, save_dir, filename="roc_curve.png", *, show=True):
+    try:
+        ax = _classification_axes(show)
+        if auc_value is None:
+            ax.text(.5, .5, "ROC undefined: only one observed class", ha="center", transform=ax.transAxes)
+        else:
+            fpr, tpr, _ = roc_curve(targets, preds)
+            ax.plot(fpr, tpr, label=f"ROC Curve (AUC = {auc_value:.4f})")
+            ax.plot([0, 1], [0, 1], "k--")
+            ax.legend(loc="lower right")
+        ax.set(xlabel="False Positive Rate", ylabel="True Positive Rate", title="Receiver Operating Characteristic (ROC)")
+        ax.grid(True)
+        _save_classification_plot(ax, os.path.join(save_dir, filename), show)
     except Exception as e:
+        if not show:
+            raise
         logger.warning("Failed to plot ROC curve: %s", e)
 
 
-def plot_and_save_pr_curve(targets, preds, pr_auc_value, save_dir, filename="pr_curve.png"):
-    """
-    Plot and save the Precision-Recall curve image.
-    """
+def plot_and_save_pr_curve(targets, preds, pr_auc_value, save_dir, filename="pr_curve.png", *, show=True):
     try:
-        targets = np.asarray(targets).reshape(-1)
-        preds = np.asarray(preds).reshape(-1)
-        precision, recall, _ = precision_recall_curve(targets, preds)
-        pos_rate = float(np.mean(targets == 1))
-
-        plt.figure()
-        plt.plot(recall, precision, label=f"PR Curve (AP = {pr_auc_value:.4f})")
-        plt.hlines(
-            pos_rate,
-            xmin=0.0,
-            xmax=1.0,
-            colors="k",
-            linestyles="--",
-            label=f"Baseline = {pos_rate:.4f}",
-        )
-        plt.xlabel("Recall")
-        plt.ylabel("Precision")
-        plt.title("Precision-Recall Curve")
-        plt.legend(loc="lower left")
-        plt.grid(True)
-        plt.tight_layout()
-
-        os.makedirs(save_dir, exist_ok=True)
-        save_path = os.path.join(save_dir, filename)
-        plt.savefig(save_path)
-        logger.info("PR curve saved to %s", save_path)
-        plt.show()
+        ax = _classification_axes(show)
+        if pr_auc_value is None:
+            ax.text(.5, .5, "AP undefined: no positive samples", ha="center", transform=ax.transAxes)
+        else:
+            targets = np.asarray(targets).reshape(-1)
+            precision, recall, _ = precision_recall_curve(targets, np.asarray(preds).reshape(-1))
+            pos_rate = float(np.mean(targets == 1))
+            ax.plot(recall, precision, label=f"PR Curve (AP = {pr_auc_value:.4f})")
+            ax.hlines(pos_rate, 0, 1, colors="k", linestyles="--", label=f"Baseline = {pos_rate:.4f}")
+            ax.legend(loc="lower left")
+        ax.set(xlabel="Recall", ylabel="Precision", title="Precision-Recall Curve")
+        ax.grid(True)
+        _save_classification_plot(ax, os.path.join(save_dir, filename), show)
     except Exception as e:
+        if not show:
+            raise
         logger.warning("Failed to plot PR curve: %s", e)
 
 
-def plot_and_save_confusion_matrix(
-    targets,
-    preds,
-    threshold=0.5,
-    save_dir=None,
-    filename="confusion_matrix.png",
-    apply_sigmoid=True,
-):
-    """
-    Plot and save confusion matrix using a probability threshold.
-    """
+def plot_and_save_confusion_matrix(targets, preds, threshold=0.5, save_dir=None,
+                                   filename="confusion_matrix.png", apply_sigmoid=True, *, show=True):
     try:
         targets = np.asarray(targets).reshape(-1).astype(int)
         preds = np.asarray(preds).reshape(-1)
         if apply_sigmoid:
             preds = expit(preds)
-        preds_bin = (preds > threshold).astype(int)
-
-        cm = confusion_matrix(targets, preds_bin, labels=[0, 1])
-
-        plt.figure(figsize=(6, 5))
-        sns.heatmap(
-            cm,
-            annot=True,
-            fmt="d",
-            cmap="Blues",
-            cbar=False,
-            xticklabels=["Pred 0", "Pred 1"],
-            yticklabels=["True 0", "True 1"],
-        )
-        plt.xlabel("Predicted Label")
-        plt.ylabel("True Label")
-        plt.title(f"Confusion Matrix (threshold={threshold:.4f})")
-        plt.tight_layout()
-
-        os.makedirs(save_dir, exist_ok=True)
-        save_path = os.path.join(save_dir, filename)
-        plt.savefig(save_path)
-        logger.info("Confusion matrix saved to %s", save_path)
-        plt.show()
+        cm = confusion_matrix(targets, preds > threshold, labels=[0, 1])
+        ax = _classification_axes(show, figsize=(6, 5))
+        sns.heatmap(cm, ax=ax, annot=True, fmt="d", cmap="Blues", cbar=False,
+                    xticklabels=["Pred 0", "Pred 1"], yticklabels=["True 0", "True 1"])
+        ax.set(xlabel="Predicted Label", ylabel="True Label", title=f"Confusion Matrix (threshold={threshold:.4f})")
+        _save_classification_plot(ax, os.path.join(save_dir, filename), show)
     except Exception as e:
+        if not show:
+            raise
         logger.warning("Failed to plot confusion matrix: %s", e)
 
-def plot_classification_distribution(preds, labels, title="Prediction Distribution (Training Set)", save_path=None):
-    preds = np.array(preds)
-    labels = np.array(labels)
 
-    pos_preds = preds[labels == 1]
-    neg_preds = preds[labels == 0]
+def plot_classification_distribution(preds, labels, title="Prediction Distribution (Training Set)", save_path=None,
+                                     *, show=True):
+    preds, labels = np.asarray(preds), np.asarray(labels)
+    ax = _classification_axes(show, figsize=(8, 5))
+    for value, label, color in [(1, "Positive", "blue"), (0, "Negative", "yellow")]:
+        scores = preds[labels == value]
+        if len(scores):
+            sns.histplot(scores, ax=ax, bins=30, color=color, label=label, stat="density",
+                         kde=np.unique(scores).size > 1, alpha=.6)
+    ax.set(title=title, xlabel="Predicted Probability (after Sigmoid)", ylabel="Density")
+    ax.legend()
+    ax.grid(True)
+    _save_classification_plot(ax, save_path, show)
 
-    plt.figure(figsize=(8, 5))
-    sns.histplot(pos_preds, bins=30, color='blue', label='Positive', stat='density', kde=True, alpha=0.6)
-    sns.histplot(neg_preds, bins=30, color='yellow', label='Negative', stat='density', kde=True, alpha=0.6)
-
-    plt.title(title)
-    plt.xlabel("Predicted Probability (after Sigmoid)")
-    plt.ylabel("Density")
-    plt.legend()
-    plt.grid(True)
-    plt.tight_layout()
-    
-    if save_path:
-        plt.savefig(save_path,dpi=100)
-    plt.show()
 
 def pick_median_pred(preds, taus):
     """preds: [N, Tq] or [N,] ; taus: list/array length Tq or None"""
@@ -349,7 +307,7 @@ def count_metrics(y_true, y_pred):
 
 
 
-def plot_regression_scatter(data_dict, save_path=None, verbose=False, taus=None):
+def plot_regression_scatter(data_dict, save_path=None, verbose=False, taus=None, *, show=True):
     """
     Scatter plot of predicted vs true values for regression.
     Supports pred_values of shape (B, F) and true_values of shape (B).
@@ -363,7 +321,7 @@ def plot_regression_scatter(data_dict, save_path=None, verbose=False, taus=None)
     colors = {"Train": "blue", "Validation": "green", "Test": "black"}
     markers = {"Train": "x", "Validation": "^", "Test": "o"}
 
-    plt.figure(figsize=(10, 8))
+    fig = plt.figure(figsize=(10, 8))
     for label, (true_vals, pred_vals) in data_dict.items():
         true_vals = np.array(true_vals)
         pred_vals = np.array(pred_vals)
@@ -392,14 +350,17 @@ def plot_regression_scatter(data_dict, save_path=None, verbose=False, taus=None)
         plt.savefig(save_path, dpi=100)
         if verbose:
             logger.info("Saved scatter plot to %s", save_path)
-    plt.show()
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
 
 
-def plot_regression_series(data_dict, save_path=None, verbose=False):
+def plot_regression_series(data_dict, save_path=None, verbose=False, *, show=True):
     """
     Line plot of true vs predicted values across time/index.
     """
-    plt.figure(figsize=(16, 8))
+    fig = plt.figure(figsize=(16, 8))
     idx_start = 0
 
     for label, (true_vals, pred_vals) in data_dict.items():
@@ -420,7 +381,10 @@ def plot_regression_series(data_dict, save_path=None, verbose=False):
         plt.savefig(save_path, dpi=100)
         if verbose:
             logger.info("Saved series plot to %s", save_path)
-    plt.show()
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
 
 def plot_count_scatter(data_dict, save_path=None, verbose=False):
     """

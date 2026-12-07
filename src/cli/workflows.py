@@ -95,6 +95,7 @@ def run_test(args_cli, args, device):
     args.minibatch_training = False
     args.load_specific_parts = None
     args.use_sampler = False
+    args.train_shuffle = False
     args.model = args.model.lower()
     if getattr(args, "task_type", None) == "tpp" and getattr(args, "event_drop_prob", 0.0):
         LOGGER.info("Disabling train-time TPP event dropping during evaluation.")
@@ -138,12 +139,19 @@ def run_test(args_cli, args, device):
             "device": device,
             "save_dir": output_dir,
         }
-        if getattr(args, "task_type", None) == "classification":
+        if args.task_type in {"classification", "multiwindow_classification"} or (
+            args.task_type == "joint_forecast" and args.task_mode != "regression"
+        ):
             test_kwargs["threshold"] = resolve_test_threshold(args_cli, checkpoint)
+        if args.task_type in {"multiwindow_classification", "joint_forecast"}:
+            suffix = build_metrics_filename(args_cli).removeprefix("metrics_").removesuffix(".json")
+            test_kwargs["prediction_filename"] = f"predictions_{suffix}.npz"
+            test_kwargs.update(train_loader=train_loader, val_loader=val_loader)
 
         test_loss, metrics = train_step.test(**test_kwargs)
         LOGGER.info("Test loss: %s", test_loss)
-        train_step.visualize_results(model, train_loader, val_loader, test_loader, device, output_dir)
+        if hasattr(train_step, "visualize_results"):
+            train_step.visualize_results(model, train_loader, val_loader, test_loader, device, output_dir)
 
     metrics_name = build_metrics_filename(args_cli)
     save_metrics(output_dir, metrics_name, metrics)

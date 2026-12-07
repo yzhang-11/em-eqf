@@ -2,6 +2,7 @@ import torch
 
 from src.data.sampling import (
     EpochAwareWeightedRandomSampler,
+    EpochShuffleSampler,
     build_balanced_epoch_sampler,
     set_loader_epoch,
 )
@@ -21,6 +22,19 @@ class _DummyDataset:
 class _DummyLoader:
     def __init__(self, sampler):
         self.sampler = sampler
+
+
+def test_shuffle_replays_each_epoch_without_consuming_model_rng():
+    dataset = range(32)
+    sampler = EpochShuffleSampler(dataset, seed=7)
+    first = list(sampler)
+    state = torch.get_rng_state()
+    set_loader_epoch(_DummyLoader(sampler), 1)
+    second = list(sampler)
+    assert sorted(first) == sorted(second) == list(dataset)
+    assert first != second
+    assert list(sampler) == second
+    assert torch.equal(torch.get_rng_state(), state)
 
 
 def test_epoch_aware_sampler_is_deterministic_for_same_seed_and_epoch():

@@ -6,13 +6,13 @@ Mf: 5.5
 Twindow: 180
 Tfore: 90
 dt: 10
-context_len: 1
+context_len: 0
 split_by_time: true
 split_dates:
   train_end: '2011-02-12'
   validation_end: '2016-04-03'
   test_end: '2021-05-24'
-t_elaps_mode: global
+t_elaps_mode: window
 change_rate_twindow_mode: fixed
 
 

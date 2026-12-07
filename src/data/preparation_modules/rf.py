@@ -121,6 +121,11 @@ def prepare_data_rf(args, base_dir):
     train_idx = _resolve_subset_base_indices(train_set)
     val_idx = _resolve_subset_base_indices(val_set)
     test_idx = _resolve_subset_base_indices(test_set)
+    # Keep sample identities in exactly the order returned by the split arrays.
+    features_df.attrs["split_origins"] = {
+        name: rf_split_dataset.forecast_origins[idx].tolist()
+        for name, idx in (("train", train_idx), ("validation", val_idx), ("test", test_idx))
+    }
 
     x_train_raw = X[train_idx]
     x_val_raw = X[val_idx]

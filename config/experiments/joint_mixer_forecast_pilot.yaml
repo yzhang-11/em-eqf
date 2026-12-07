@@ -1,0 +1,16 @@
+model: joint_mixer_forecast
+base_config: config/joint_mixer_forecast.yaml
+variants:
+  - {name: joint, overrides: {task_mode: joint}}
+  - {name: classification, overrides: {task_mode: classification}}
+  - {name: regression, overrides: {task_mode: regression}}
+seeds: [0, 1, 2]
+gpu_ids: [0, 1]
+jobs_per_gpu: 3
+max_parallel: 6
+exp_root: experiments
+exp_name: joint_mixer_forecast_pilot
+run_test: true
+ckpt_select: best
+resume_exp: true
+skip_done: true
