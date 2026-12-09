@@ -7,6 +7,7 @@ from torch.utils.tensorboard import SummaryWriter
 
 import src.train.config_setup as config_setup
 import src.train.trainer as trainer
+from src.models.builders import ModelBuilder
 from .common import build_metrics_filename, build_test_checkpoint_path, resolve_test_threshold, save_metrics
 from .data_factory import get_model_and_data
 
@@ -35,7 +36,31 @@ def load_resume_checkpoint(args, device):
     return torch.load(resume_path, map_location=device, weights_only=False)
 
 
+def _run_magnitude_baselines(args, device):
+    from omegaconf import OmegaConf
+
+    args.event_drop_prob = 0.0
+    train_step, _, train_loader, val_loader, test_loader = get_model_and_data(
+        args, f"data/{args.dataset}", device
+    )
+    model = ModelBuilder.by_name(args.model)()(args, device)
+    _, metrics = train_step.test(
+        model=model,
+        train_loader=train_loader,
+        val_loader=val_loader,
+        test_loader=test_loader,
+        device=device,
+        nll_kwargs={"reduction": model.reduction},
+    )
+    for split in ("train", "val", "test"):
+        metrics[f"num_events_{split}"] = _safe_event_count(args, f"num_events_{split}")
+    OmegaConf.save(args, os.path.join(args.save_dir, "config.yaml"))
+    save_metrics(args.save_dir, "metrics_magnitude.json", metrics)
+
+
 def run_train(args_cli, args, device):
+    if args.model == "sliding_window_magnitude":
+        return _run_magnitude_baselines(args, device)
     config_path = f"{args.save_dir}/config.yaml"
     src_cfg = os.path.abspath(str(args_cli.config))
     dst_cfg = os.path.abspath(config_path)
@@ -74,6 +99,8 @@ def run_train(args_cli, args, device):
 
 
 def run_test(args_cli, args, device):
+    if args.model == "sliding_window_magnitude":
+        return _run_magnitude_baselines(args, device)
     checkpoint_path = build_test_checkpoint_path(args_cli, args.save_dir)
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     baseline_method = getattr(args, "baseline_method", "all")

@@ -9,6 +9,7 @@ import torch
 from config import config_loader
 from src.models.builders import ModelBuilder
 from src.models.regression_baselines import RegressionBaselines
+from src.models.tpp.magnitude_baselines import MagnitudeBaselines
 from src.utils.file_utils import create_save_dir, find_latest_model_path
 from src.utils.logging_utils import setup_logging
 from src.utils.utils import set_seed
@@ -38,8 +39,8 @@ def build_parser():
         help="Which checkpoint to use in test mode (best, last, or epoch)",
     )
     parser.add_argument("--ckpt_epoch", type=int, default=None, help="Epoch number to load when --ckpt_select epoch")
-    parser.add_argument("--baseline_method", choices=("all", *RegressionBaselines.names),
-                        help="Select the reg_baselines output(s) for this run")
+    parser.add_argument("--baseline_method", choices=("all", *RegressionBaselines.names, *MagnitudeBaselines.names),
+                        help="Select the baseline output(s) for this run")
     parser.add_argument("--persistence_weight", type=float, help="Blend a direct reg_mixer_attnpl_t test forecast with the preceding window's maximum (0 to 1)")
     parser.add_argument("--threshold", type=float, default=None, help="If provided, use this threshold for classification test (overrides checkpoint)")
     parser.add_argument("--no_val_threshold", action="store_true", default=False, help="Do not use threshold stored in checkpoint val_metrics")
@@ -92,8 +93,12 @@ def parse_and_prepare_runtime(argv=None):
     assert args.model.lower() == args_cli.model.lower(), "Model name in config must match command line argument"
     args.model = args.model.lower()
     if args_cli.baseline_method is not None:
-        if args.model != "reg_baselines":
-            parser.error("--baseline_method applies to --model reg_baselines")
+        methods = {
+            "reg_baselines": RegressionBaselines.names,
+            "sliding_window_magnitude": MagnitudeBaselines.names,
+        }.get(args.model)
+        if methods is None or args_cli.baseline_method not in ("all", *methods):
+            parser.error(f"--baseline_method {args_cli.baseline_method} is invalid for {args.model}")
         args.baseline_method = args_cli.baseline_method
     torch.autograd.set_detect_anomaly(bool(getattr(args, "detect_anomaly", False)))
 
@@ -105,7 +110,10 @@ def parse_and_prepare_runtime(argv=None):
         use_deterministic_algorithms=bool(getattr(args, "use_deterministic_algorithms", False)),
     )
 
-    if args_cli.mode in {"train", "optuna"}:
+    if args.model == "sliding_window_magnitude" and args_cli.mode == "optuna":
+        parser.error("sliding_window_magnitude uses fixed baseline parameters")
+
+    if args_cli.mode in {"train", "optuna"} or args.model == "sliding_window_magnitude":
         args.save_dir = args_cli.checkpoint_dir or create_save_dir(base_dir="checkpoints", model_name=args.model)
         os.makedirs(args.save_dir, exist_ok=True)
     else:

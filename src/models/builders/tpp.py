@@ -571,3 +571,11 @@ class MixerTPPBuilder(ModelBuilder):
                         b_filter=b_filter,
                         b_init=b_init,
                         time_parametrization=getattr(args, "mixer_time_parametrization", "legacy"))
+
+
+@ModelBuilder.register("sliding_window_magnitude")
+class MagnitudeBaselinesBuilder(ModelBuilder):
+    def __call__(self, args, device):
+        from src.models.tpp.magnitude_baselines import MagnitudeBaselines
+
+        return MagnitudeBaselines(args).to(device)

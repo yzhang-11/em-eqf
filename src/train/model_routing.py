@@ -47,6 +47,7 @@ TPP_MODELS = {
 }
 
 TPP_M_MODELS = {
+    "sliding_window_magnitude",
     "mixer_tpp",
 }
 

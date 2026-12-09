@@ -1,0 +1,23 @@
+model: sliding_window_magnitude
+task_type: tpp
+# all, sliding_window, or bayesian
+baseline_method: all
+dataset: SCEDC
+catalog_cfg:
+  mag_completeness: 2.0
+split_by_time: true
+time_order: [train, val, test]
+minibatch_training: false
+batch_size: 1
+pad_token_id: 1
+mag_max: 10.0
+loss_reduction: per_time
+# Fixed-window MLE with b_prior fallback for sparse or degenerate windows.
+b_window_len: 30.0
+b_min_count: 50
+b_prior: 1.0
+# Discounted Gamma updater scored using its pre-event posterior mean b.
+b_delta: 0.98
+b_a0: 50.0
+seed: 0
+cuda_id: "0"
