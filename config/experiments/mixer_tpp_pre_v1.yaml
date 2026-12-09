@@ -1,18 +1,20 @@
 model: mixer_tpp
 base_config: config/mixer_tpp.yaml
-exp_name: mixer_tpp_clf_pre_v1
+exp_name: mixer_tpp_pre_v1
 seeds: [0]
+max_parallel: 2
 
-# Single-layer, minibatch variants of the four clf_pre_v1 pretraining runs.
+# Single-layer, minibatch pretraining variants for clf_pre_v1.
 # source_run identifies the original checkpoint directory in the clean branch.
 grid:
   name_prefix: ""
   common:
     load_strategy: none
     overrides:
-      cuda_id: "0"
+      cuda_id: "1"
       epochs: 2000
       minibatch_training: true
+      batch_size: 16
       mixer_model_config.n_layer: 1
       mixer_model_config.attn_layer_idx: []
       mixer_model_config.ssm_cfg.rotary_emb_scale_base: 8192
@@ -20,7 +22,7 @@ grid:
   points:
     - name: AZDX_v1
       source_run: mixer_tpp_20260508-182744
-      overrides:
+      overrides: &azdx_v1
         dataset: AZDX
         catalog_cfg: {mag_completeness: 4.75}
         b_updater_cfg.delta: 0.998
@@ -28,9 +30,22 @@ grid:
         use_b_updater: true
         loss_weights.b_weight: 0.01
 
+    - name: AZDX_v1_xpos1024
+      source_run: mixer_tpp_20260508-182744
+      overrides: &azdx_v1_xpos1024
+        <<: *azdx_v1
+        mixer_model_config.ssm_cfg.rotary_emb_scale_base: 1024
+        mixer_model_config.attn_cfg.rotary_emb_scale_base: 1024
+
+    - name: AZDX_v1_xpos1024_6000ep
+      source_run: mixer_tpp_20260508-182744
+      overrides:
+        <<: *azdx_v1_xpos1024
+        epochs: 6000
+
     - name: AZDX_minus_b_v1
       source_run: mixer_tpp_20260510-211348
-      overrides:
+      overrides: &azdx_minus_b_v1
         dataset: AZDX
         catalog_cfg: {mag_completeness: 4.75}
         b_updater_cfg.delta: 0.998
@@ -40,20 +55,56 @@ grid:
 
     - name: SCEDC_v1
       source_run: mixer_tpp_20260514-211059
-      overrides:
+      overrides: &scedc_v1
         dataset: SCEDC
+        batch_size: 32
         catalog_cfg: {mag_completeness: 2.0}
         b_updater_cfg.delta: 0.98
         predict_b: true
         use_b_updater: true
         loss_weights.b_weight: 0.01
 
+    - name: SCEDC_v1_xpos1024
+      source_run: mixer_tpp_20260514-211059
+      overrides: &scedc_v1_xpos1024
+        <<: *scedc_v1
+        mixer_model_config.ssm_cfg.rotary_emb_scale_base: 1024
+        mixer_model_config.attn_cfg.rotary_emb_scale_base: 1024
+
     - name: SCEDC_minus_b_v1
       source_run: mixer_tpp_20260514-211318
-      overrides:
+      overrides: &scedc_minus_b_v1
         dataset: SCEDC
+        batch_size: 32
         catalog_cfg: {mag_completeness: 2.0}
         b_updater_cfg.delta: 0.98
         predict_b: false
         use_b_updater: false
         loss_weights.b_weight: 0
+
+    - name: SCEDC_minus_b_v1_xpos1024
+      source_run: mixer_tpp_20260514-211318
+      overrides: &scedc_minus_b_v1_xpos1024
+        <<: *scedc_minus_b_v1
+        mixer_model_config.ssm_cfg.rotary_emb_scale_base: 1024
+        mixer_model_config.attn_cfg.rotary_emb_scale_base: 1024
+
+    - name: AZDX_minus_b_v1_xpos1024_6000ep
+      source_run: mixer_tpp_20260510-211348
+      overrides:
+        <<: *azdx_minus_b_v1
+        epochs: 6000
+        mixer_model_config.ssm_cfg.rotary_emb_scale_base: 1024
+        mixer_model_config.attn_cfg.rotary_emb_scale_base: 1024
+
+    - name: SCEDC_v1_xpos1024_6000ep
+      source_run: mixer_tpp_20260514-211059
+      overrides:
+        <<: *scedc_v1_xpos1024
+        epochs: 6000
+
+    - name: SCEDC_minus_b_v1_xpos1024_6000ep
+      source_run: mixer_tpp_20260514-211318
+      overrides:
+        <<: *scedc_minus_b_v1_xpos1024
+        epochs: 6000

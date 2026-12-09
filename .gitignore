@@ -40,6 +40,9 @@ tests/attnpl_pl_weights.ipynb
 .vscode/
 .claude/
 
+# Local project documents
+/local_docs/
+
 # Python cache and build artifacts
 __pycache__/
 *.pyc

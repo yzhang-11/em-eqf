@@ -192,7 +192,7 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
                 scale_base=rotary_emb_scale_base,
             )
 
-    def forward(self, u, times, seqlen=None, seq_idx=None, cu_seqlens=None, inference_params=None):
+    def forward(self, u, times, seqlen=None, seq_idx=None, cu_seqlens=None, inference_params=None, input_mask=None):
         """
         u: (batch, seqlen, hidden_dim) if seqlen=None.
             If seqlen is not None, u is (batch * seqlen, hidden_dim). This is so that when we
@@ -226,7 +226,10 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
             conv_state, ssm_state = self._get_states_from_cache(inference_params, inference_batch)
             if inference_params.seqlen_offset > 0:
                 # The states are updated inplace
-                out, _, _ = self.step(u, conv_state, ssm_state, times,rotary_max_seqlen=rotary_max_seqlen, seqlen_offset=seqlen_offset)
+                out, _, _ = self.step(
+                    u, conv_state, ssm_state, times, rotary_max_seqlen=rotary_max_seqlen,
+                    seqlen_offset=seqlen_offset, input_mask=input_mask,
+                )
                 return out
             
         zxbcdt = self.in_proj(u)  # (B, L, d_in_proj) or (B * L, d_in_proj)
@@ -280,7 +283,8 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
         C =  rearrange(C, "b l (g n) -> b l g n", g=self.ngroups)
         if self.rotary_emb_dim > 0:
             B, C = self.rotary_emb(
-                B, C, times=times, seqlen_offset=seqlen_offset, max_seqlen=rotary_max_seqlen
+                B, C, times=times, seqlen_offset=seqlen_offset, max_seqlen=rotary_max_seqlen,
+                valid_mask=input_mask,
             )
         assert not torch.isnan(B).any() and not torch.isnan(C).any(), "B or C contain NaN"
         y = mamba_chunk_scan_combined(
@@ -317,7 +321,7 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
         out = self.out_proj(y)
         return out
 
-    def step(self, hidden_states, conv_state, ssm_state, times, rotary_max_seqlen, seqlen_offset):
+    def step(self, hidden_states, conv_state, ssm_state, times, rotary_max_seqlen, seqlen_offset, input_mask=None):
         dtype = hidden_states.dtype
         assert hidden_states.shape[1] == 1, "Only support decoding with 1 token at a time for now"
         projected = self.in_proj(hidden_states.squeeze(1))
@@ -354,7 +358,7 @@ class Mamba2Rotary(nn.Module, PyTorchModelHubMixin):
         if self.rotary_emb_dim > 0:
             B, C = self.rotary_emb(
                 B.unsqueeze(1), C.unsqueeze(1), times=times,
-                max_seqlen=rotary_max_seqlen, seqlen_offset=seqlen_offset,
+                max_seqlen=rotary_max_seqlen, seqlen_offset=seqlen_offset, valid_mask=input_mask,
             )
             B, C = B.squeeze(1), C.squeeze(1)
         A = -torch.exp(self.A_log.float())

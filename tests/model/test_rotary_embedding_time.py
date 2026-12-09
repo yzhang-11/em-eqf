@@ -7,6 +7,21 @@ from flash_attn.layers.rotary import RotaryEmbedding as RotaryEmbeddingOrig
 from src.models.mha.rotary_embedding_time import RotaryEmbeddingTime
 
 
+def test_xpos_padding_is_finite_and_preserves_event_rotations():
+    rope = RotaryEmbeddingTime(64, scale_base=1024)
+    times = torch.tensor([[124000., 125000., 0.]])
+    q = torch.randn(1, 3, 1, 128, requires_grad=True)
+    k = torch.randn_like(q, requires_grad=True)
+    expected_q, expected_k = rope(q[:, :2], k[:, :2], times=times[:, :2])
+    rotated_q, rotated_k = rope(q, k, times=times, valid_mask=torch.tensor([[1, 1, 0]]))
+    torch.testing.assert_close(rotated_q[:, :2], expected_q, rtol=0, atol=0)
+    torch.testing.assert_close(rotated_k[:, :2], expected_k, rtol=0, atol=0)
+    torch.testing.assert_close(rotated_q[:, 2], q[:, 2], rtol=0, atol=0)
+    torch.testing.assert_close(rotated_k[:, 2], k[:, 2], rtol=0, atol=0)
+    (rotated_q.sum() + rotated_k.sum()).backward()
+    assert torch.isfinite(q.grad).all() and torch.isfinite(k.grad).all()
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA required')
 @pytest.mark.parametrize('scale_base', [None, 1024])
 def test_integer_times_match_original_rotary(scale_base):

@@ -1,0 +1,27 @@
+model: clf_mixer_multiwindow
+base_config: config/clf_mixer_multiwindow.yaml
+seeds: [0, 1, 2, 3, 4, 5, 6, 7]
+
+grid:
+  name_prefix: ""
+  common:
+    overrides:
+      load_specific_parts: [base_model.encoder.]
+      freeze_parts: [base_model.encoder.]
+      resume_optimizer: false
+      resume_scheduler: false
+  points:
+    - name: scedc_v1_xpos1024
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_xpos1024_seed_0/last_model_1.pth
+    - name: scedc_minus_b_v1_xpos1024
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_minus_b_v1_xpos1024_seed_0/last_model_1.pth
+
+gpu_ids: [1]
+jobs_per_gpu: 3
+max_parallel: 3
+exp_root: experiments
+exp_name: clf_mixer_multiwindow_scedc_xpos1024_frozen_bce
+run_test: true
+ckpt_select: best
+resume_exp: true
+skip_done: true

@@ -134,7 +134,10 @@ class RotaryEmbeddingTime(nn.Module):
         self._center_cached = time_center if time_center is not None else None
 
 
-    def _update_cos_sin_cache(self, times: torch.Tensor, dtype: torch.dtype, device: torch.device):
+    def _update_cos_sin_cache(
+        self, times: torch.Tensor, dtype: torch.dtype, device: torch.device,
+        valid_mask: Optional[torch.Tensor] = None,
+    ):
         """
         Build or refresh cosine/sine caches from input times.
 
@@ -168,6 +171,9 @@ class RotaryEmbeddingTime(nn.Module):
         else:
             center = self._center_cached
             power = (times - center) / self.scale_base
+            if valid_mask is not None:
+                # Neutralize padding before exponentiation to avoid overflow in the reciprocal scale.
+                power = power.masked_fill(~valid_mask.to(device=device, dtype=torch.bool), 0.0)
             scale = self.scale.to(device=power.device) ** rearrange(power, "... -> ... 1")
             self._cos_cached = (torch.cos(freqs) * scale).to(dtype)
             self._sin_cached = (torch.sin(freqs) * scale).to(dtype)
@@ -183,6 +189,8 @@ class RotaryEmbeddingTime(nn.Module):
         seqlen_offset: Union[int, torch.Tensor] = 0,
         max_seqlen: Optional[int] = None,
         num_heads_q: Optional[int] = None,
+        *,
+        valid_mask: Optional[torch.Tensor] = None,
     ) -> Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]]:
         """
         Apply time-aware rotary embedding to query/key tensors.
@@ -197,6 +205,7 @@ class RotaryEmbeddingTime(nn.Module):
             seqlen_offset: Offset used in streaming/incremental decoding.
             max_seqlen: Optional max sequence length for center scaling.
             num_heads_q: Required when ``qkv`` uses grouped-head layout.
+            valid_mask: Token mask of shape ``(B, S)``. Padded positions use unit xPos scale.
 
         Returns:
             - If ``kv is None``: rotated tensor with same layout as ``qkv``.
@@ -222,7 +231,7 @@ class RotaryEmbeddingTime(nn.Module):
                 diff = torch.where(diff > 0, diff, torch.ones_like(diff))
                 self._center_cached = diff * scale + t_min
         assert times is not None, "times must be provided for rotary embedding"
-        self._update_cos_sin_cache(times, dtype, device)
+        self._update_cos_sin_cache(times, dtype, device, valid_mask)
 
         if kv is None:
             # fused case: apply to qkv
@@ -252,4 +261,3 @@ class RotaryEmbeddingTime(nn.Module):
                 kv_rot = kv.clone()
                 kv_rot = apply_rotary_emb_torch(kv, self._cos_k_cached, self._sin_k_cached, self.interleaved)
             return q, kv_rot
-    
