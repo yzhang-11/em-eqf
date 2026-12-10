@@ -1,0 +1,25 @@
+{
+  "dataset": "Oklahoma_Oklahoma",
+  "events": 19722,
+  "with_magnitude": 19722,
+  "spatial_events_before_pairing": 19727,
+  "tied_time_rows_excluded": 0,
+  "invalid_volume_rows": 0,
+  "conflicting_well_periods": 0,
+  "repeat_well_period_rows": 0,
+  "injection_rows": 72,
+  "periods_with_flow": 72,
+  "wells_with_valid_reports": 24,
+  "pump_resolution": "calendar month",
+  "first_event": "2011-01-01T08:23:26.840000+00:00",
+  "last_event": "2016-12-30T21:27:52.050000+00:00",
+  "val_start_ts": "2014-11-09T14:23:36.575000+00:00",
+  "test_start_ts": "2016-01-28T07:59:55.465000+00:00",
+  "mc": 1.05,
+  "mc_method": "training-prefix MAXC, bin width 0.1, retain M > Mc",
+  "n_scored": [
+    8548,
+    2350,
+    2466
+  ]
+}

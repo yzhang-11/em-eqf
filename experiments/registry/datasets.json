@@ -1045,20 +1045,6 @@
     "catalogs": "/root/autodl-tmp/em_eqf/data/Aspo_HRL2015/catalogs"
   },
   {
-    "dataset": "KNMI_Induced",
-    "path": "data/KNMI_Induced",
-    "storage_target": "/root/autodl-tmp/em_eqf/data/KNMI_Induced",
-    "raw": [
-      "data/KNMI_Induced/raw/induced_1986_2025.xml.gz"
-    ],
-    "processed": [
-      "data/KNMI_Induced/processed/KNMI_Induced_eq_processed.csv",
-      "data/KNMI_Induced/processed/KNMI_Induced_summary.json"
-    ],
-    "cache": "/root/autodl-tmp/em_eqf/data/KNMI_Induced/cache/windows",
-    "catalogs": "/root/autodl-tmp/em_eqf/data/KNMI_Induced/catalogs"
-  },
-  {
     "dataset": "Paradox_Valley",
     "path": "data/Paradox_Valley",
     "storage_target": "/root/autodl-tmp/em_eqf/data/Paradox_Valley",
@@ -1091,48 +1077,6 @@
     ],
     "cache": "/root/autodl-tmp/em_eqf/data/FORGE2024/cache/windows",
     "catalogs": "/root/autodl-tmp/em_eqf/data/FORGE2024/catalogs"
-  },
-  {
-    "dataset": "Kiskatinaw",
-    "path": "data/Kiskatinaw",
-    "storage_target": "/root/autodl-tmp/em_eqf/data/Kiskatinaw",
-    "raw": [
-      "data/Kiskatinaw/raw/EarthquakeCatalog_KiskatinawArea_Rothetal_Dec2020.csv"
-    ],
-    "processed": [
-      "data/Kiskatinaw/processed/Kiskatinaw_eq_processed.csv",
-      "data/Kiskatinaw/processed/Kiskatinaw_summary.json"
-    ],
-    "cache": "/root/autodl-tmp/em_eqf/data/Kiskatinaw/cache/windows",
-    "catalogs": "/root/autodl-tmp/em_eqf/data/Kiskatinaw/catalogs"
-  },
-  {
-    "dataset": "Lacq_SISLACQ2021",
-    "path": "data/Lacq_SISLACQ2021",
-    "storage_target": "/root/autodl-tmp/em_eqf/data/Lacq_SISLACQ2021",
-    "raw": [
-      "data/Lacq_SISLACQ2021/raw/CATALOG_LACQ.txt"
-    ],
-    "processed": [
-      "data/Lacq_SISLACQ2021/processed/Lacq_SISLACQ2021_eq_processed.csv",
-      "data/Lacq_SISLACQ2021/processed/Lacq_SISLACQ2021_summary.json"
-    ],
-    "cache": "/root/autodl-tmp/em_eqf/data/Lacq_SISLACQ2021/cache/windows",
-    "catalogs": "/root/autodl-tmp/em_eqf/data/Lacq_SISLACQ2021/catalogs"
-  },
-  {
-    "dataset": "Tony_Creek",
-    "path": "data/Tony_Creek",
-    "storage_target": "/root/autodl-tmp/em_eqf/data/Tony_Creek",
-    "raw": [
-      "data/Tony_Creek/raw/Catalog_JGR.xlsx"
-    ],
-    "processed": [
-      "data/Tony_Creek/processed/Tony_Creek_eq_processed.csv",
-      "data/Tony_Creek/processed/Tony_Creek_summary.json"
-    ],
-    "cache": "/root/autodl-tmp/em_eqf/data/Tony_Creek/cache/windows",
-    "catalogs": "/root/autodl-tmp/em_eqf/data/Tony_Creek/catalogs"
   },
   {
     "dataset": "US_Disposal_Inputs",
@@ -1529,5 +1473,266 @@
     ],
     "cache": "/root/autodl-tmp/em_eqf/data/Bedretto_VALTER/cache/windows",
     "catalogs": "/root/autodl-tmp/em_eqf/data/Bedretto_VALTER/catalogs"
+  },
+  {
+    "dataset": "Grimsel_ISC",
+    "path": "data/Grimsel_ISC",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC",
+    "raw": [
+      "data/Grimsel_ISC/raw/GTS_HF2.mat",
+      "data/Grimsel_ISC/raw/GTS_HF3.mat",
+      "data/Grimsel_ISC/raw/GTS_HF5.mat",
+      "data/Grimsel_ISC/raw/GTS_HF6.mat",
+      "data/Grimsel_ISC/raw/GTS_HF8.mat",
+      "data/Grimsel_ISC/raw/GTS_HS1.mat",
+      "data/Grimsel_ISC/raw/GTS_HS2.mat",
+      "data/Grimsel_ISC/raw/GTS_HS3.mat",
+      "data/Grimsel_ISC/raw/GTS_HS4.mat",
+      "data/Grimsel_ISC/raw/GTS_HS5.mat",
+      "data/Grimsel_ISC/raw/GTS_HS8.mat"
+    ],
+    "processed": [
+      "data/Grimsel_ISC/processed/Grimsel_ISC_eq_processed.csv",
+      "data/Grimsel_ISC/processed/Grimsel_ISC_inj_processed.csv",
+      "data/Grimsel_ISC/processed/Grimsel_ISC_observation_windows.csv",
+      "data/Grimsel_ISC/processed/Grimsel_ISC_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Grimsel_ISC/catalogs"
+  },
+  {
+    "dataset": "Paralana",
+    "path": "data/Paralana",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Paralana",
+    "raw": [
+      "data/Paralana/raw/Paralana.mat"
+    ],
+    "processed": [
+      "data/Paralana/processed/Paralana_eq_processed.csv",
+      "data/Paralana/processed/Paralana_inj_processed.csv",
+      "data/Paralana/processed/Paralana_observation_windows.csv",
+      "data/Paralana/processed/Paralana_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Paralana/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Paralana/catalogs"
+  },
+  {
+    "dataset": "Musreau_Lake",
+    "path": "data/Musreau_Lake",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Musreau_Lake",
+    "raw": [
+      "data/Musreau_Lake/raw/INJ.mat",
+      "data/Musreau_Lake/raw/TableS1.csv"
+    ],
+    "processed": [
+      "data/Musreau_Lake/processed/Musreau_Lake_eq_processed.csv",
+      "data/Musreau_Lake/processed/Musreau_Lake_inj_by_well.csv",
+      "data/Musreau_Lake/processed/Musreau_Lake_inj_processed.csv",
+      "data/Musreau_Lake/processed/Musreau_Lake_observation_windows.csv",
+      "data/Musreau_Lake/processed/Musreau_Lake_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Musreau_Lake/catalogs"
+  },
+  {
+    "dataset": "MSEEL_MIP3H",
+    "path": "data/MSEEL_MIP3H",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H",
+    "raw": [
+      "data/MSEEL_MIP3H/raw/Microseismic Locations for MIP-3H.zip",
+      "data/MSEEL_MIP3H/raw/Pump data for MIP-3H_CSV&RDV formats.zip"
+    ],
+    "processed": [
+      "data/MSEEL_MIP3H/processed/MSEEL_MIP3H_eq_processed.csv",
+      "data/MSEEL_MIP3H/processed/MSEEL_MIP3H_inj_processed.csv",
+      "data/MSEEL_MIP3H/processed/MSEEL_MIP3H_observation_windows.csv",
+      "data/MSEEL_MIP3H/processed/MSEEL_MIP3H_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/MSEEL_MIP3H/catalogs"
+  },
+  {
+    "dataset": "Rotokawa",
+    "path": "data/Rotokawa",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Rotokawa",
+    "raw": [
+      "data/Rotokawa/raw/Rotokawa_catalog.xml",
+      "data/Rotokawa/raw/Rotokawa_wells_data.xlsx"
+    ],
+    "processed": [
+      "data/Rotokawa/processed/Rotokawa_eq_processed.csv",
+      "data/Rotokawa/processed/Rotokawa_inj_processed.csv",
+      "data/Rotokawa/processed/Rotokawa_observation_windows.csv",
+      "data/Rotokawa/processed/Rotokawa_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Rotokawa/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Rotokawa/catalogs"
+  },
+  {
+    "dataset": "Oklahoma_Lincoln",
+    "path": "data/Oklahoma_Lincoln",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Oklahoma_Lincoln",
+    "raw": [],
+    "processed": [
+      "data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_eq_processed.csv",
+      "data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_inj_by_well.csv",
+      "data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_inj_processed.csv",
+      "data/Oklahoma_Lincoln/processed/Oklahoma_Lincoln_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Oklahoma_Lincoln/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Oklahoma_Lincoln/catalogs",
+    "raw_manifest": "data/Oklahoma_Template_Inputs/sources.json"
+  },
+  {
+    "dataset": "Oklahoma_Oklahoma",
+    "path": "data/Oklahoma_Oklahoma",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Oklahoma_Oklahoma",
+    "raw": [],
+    "processed": [
+      "data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_eq_processed.csv",
+      "data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_inj_by_well.csv",
+      "data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_inj_processed.csv",
+      "data/Oklahoma_Oklahoma/processed/Oklahoma_Oklahoma_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Oklahoma_Oklahoma/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Oklahoma_Oklahoma/catalogs",
+    "raw_manifest": "data/Oklahoma_Template_Inputs/sources.json"
+  },
+  {
+    "dataset": "Oklahoma_Woodward",
+    "path": "data/Oklahoma_Woodward",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woodward",
+    "raw": [],
+    "processed": [
+      "data/Oklahoma_Woodward/processed/Oklahoma_Woodward_eq_processed.csv",
+      "data/Oklahoma_Woodward/processed/Oklahoma_Woodward_inj_by_well.csv",
+      "data/Oklahoma_Woodward/processed/Oklahoma_Woodward_inj_processed.csv",
+      "data/Oklahoma_Woodward/processed/Oklahoma_Woodward_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woodward/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Oklahoma_Woodward/catalogs",
+    "raw_manifest": "data/Oklahoma_Template_Inputs/sources.json"
+  },
+  {
+    "dataset": "Raton_LasAnimas",
+    "path": "data/Raton_LasAnimas",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Raton_LasAnimas",
+    "raw": [],
+    "processed": [
+      "data/Raton_LasAnimas/processed/Raton_LasAnimas_eq_processed.csv",
+      "data/Raton_LasAnimas/processed/Raton_LasAnimas_inj_by_well.csv",
+      "data/Raton_LasAnimas/processed/Raton_LasAnimas_inj_processed.csv",
+      "data/Raton_LasAnimas/processed/Raton_LasAnimas_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Raton_LasAnimas/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Raton_LasAnimas/catalogs",
+    "raw_manifest": "data/Raton_Inputs/sources.json"
+  },
+  {
+    "dataset": "Raton_Colfax",
+    "path": "data/Raton_Colfax",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Raton_Colfax",
+    "raw": [],
+    "processed": [
+      "data/Raton_Colfax/processed/Raton_Colfax_eq_processed.csv",
+      "data/Raton_Colfax/processed/Raton_Colfax_inj_by_well.csv",
+      "data/Raton_Colfax/processed/Raton_Colfax_inj_processed.csv",
+      "data/Raton_Colfax/processed/Raton_Colfax_summary.json"
+    ],
+    "cache": "/root/autodl-tmp/em_eqf/data/Raton_Colfax/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Raton_Colfax/catalogs",
+    "raw_manifest": "data/Raton_Inputs/sources.json"
+  },
+  {
+    "dataset": "HFTS1_Sugg",
+    "path": "data/HFTS1_Sugg",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg",
+    "raw": [
+      "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #4SM Rd9 161010.xlsm",
+      "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #4SU Rd9 161010.xlsm",
+      "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #6SM Rd8 161010.xlsm",
+      "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #6SU Rd9 161010.xlsm",
+      "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #7RM Rd10 161010.xlsm",
+      "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #7SU Rd9 161010.xlsm",
+      "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #8SM Rd10 161010.xlsm",
+      "data/HFTS1_Sugg/raw/Laredo Petroleum Inc. Sugg A 171 #8SU Rd11 161011.xlsm",
+      "data/HFTS1_Sugg/raw/sugg-a-171-pads-events.csv"
+    ],
+    "processed": [
+      "data/HFTS1_Sugg/processed/HFTS1_Sugg_eq_processed.csv",
+      "data/HFTS1_Sugg/processed/HFTS1_Sugg_inj_processed.csv",
+      "data/HFTS1_Sugg/processed/HFTS1_Sugg_summary.json"
+    ],
+    "raw_manifest": "data/HFTS1_Sugg/sources.json",
+    "cache": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/HFTS1_Sugg/catalogs"
+  },
+  {
+    "dataset": "Ohio_Harrison",
+    "path": "data/Ohio_Harrison",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison",
+    "raw": [
+      "data/Ohio_Harrison/raw/HamiltonOH.txt",
+      "data/Ohio_Harrison/raw/RyserOH.txt",
+      "data/Ohio_Harrison/raw/harrison_fracfocus.csv"
+    ],
+    "processed": [
+      "data/Ohio_Harrison/processed/Ohio_Harrison_eq_processed.csv",
+      "data/Ohio_Harrison/processed/Ohio_Harrison_inj_processed.csv",
+      "data/Ohio_Harrison/processed/Ohio_Harrison_observation_windows.csv",
+      "data/Ohio_Harrison/processed/Ohio_Harrison_summary.json"
+    ],
+    "raw_manifest": "data/Ohio_Harrison/sources.json",
+    "cache": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Ohio_Harrison/catalogs"
+  },
+  {
+    "dataset": "Oklahoma_EastCentral",
+    "path": "data/Oklahoma_EastCentral",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Oklahoma_EastCentral",
+    "raw": [],
+    "processed": [
+      "data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_eq_processed.csv",
+      "data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_inj_by_well.csv",
+      "data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_inj_processed.csv",
+      "data/Oklahoma_EastCentral/processed/Oklahoma_EastCentral_summary.json"
+    ],
+    "raw_manifest": "data/Oklahoma_EastCentral/sources.json",
+    "cache": "/root/autodl-tmp/em_eqf/data/Oklahoma_EastCentral/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Oklahoma_EastCentral/catalogs"
+  },
+  {
+    "dataset": "Oklahoma_WestCentral",
+    "path": "data/Oklahoma_WestCentral",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/Oklahoma_WestCentral",
+    "raw": [],
+    "processed": [
+      "data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_eq_processed.csv",
+      "data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_inj_by_well.csv",
+      "data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_inj_processed.csv",
+      "data/Oklahoma_WestCentral/processed/Oklahoma_WestCentral_summary.json"
+    ],
+    "raw_manifest": "data/Oklahoma_WestCentral/sources.json",
+    "cache": "/root/autodl-tmp/em_eqf/data/Oklahoma_WestCentral/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/Oklahoma_WestCentral/catalogs"
+  },
+  {
+    "dataset": "HFTS2_Boxwood",
+    "path": "data/HFTS2_Boxwood",
+    "storage_target": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood",
+    "raw": [
+      "data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_1H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_2H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "data/HFTS2_Boxwood/raw/Borehole_Seismic_Aniso_Events_4H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "data/HFTS2_Boxwood/raw/boxwood_fracfocus.csv"
+    ],
+    "processed": [
+      "data/HFTS2_Boxwood/processed/HFTS2_Boxwood_eq_processed.csv",
+      "data/HFTS2_Boxwood/processed/HFTS2_Boxwood_inj_processed.csv",
+      "data/HFTS2_Boxwood/processed/HFTS2_Boxwood_summary.json"
+    ],
+    "raw_manifest": "data/HFTS2_Boxwood/sources.json",
+    "cache": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/cache/windows",
+    "catalogs": "/root/autodl-tmp/em_eqf/data/HFTS2_Boxwood/catalogs"
   }
 ]

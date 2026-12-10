@@ -1,0 +1,28 @@
+{
+  "dataset": "Raton_LasAnimas",
+  "shared_manifest": "../Raton_Inputs/sources.json",
+  "wells": [
+    "Apache Canyon 10-3",
+    "Apache Canyon 19-10",
+    "Beardon",
+    "Cimarron",
+    "Cottontail Pass",
+    "Del Agua",
+    "Ferminia",
+    "Hill Ranch Deep",
+    "Jarosa",
+    "La Garita",
+    "Long Canyon",
+    "Lopez Canyon",
+    "PCW",
+    "Polly",
+    "Sawtooth",
+    "Southpaw",
+    "VPR C 14",
+    "VPR C 204",
+    "VPR C 39",
+    "Weston",
+    "Wild Boar"
+  ],
+  "selection": "Raton study catalog latitude >=37.02 for Las Animas or <=36.98 for Colfax. Intervening strip omitted. Retrospective well rates in m3/day through May 2022. San Pablo 11-4 omitted pending independent geographic match. These two regional series share one sedimentary basin."
+}

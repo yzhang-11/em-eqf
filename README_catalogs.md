@@ -1,5 +1,8 @@
 # em_eqf 地震目录来源与处理
 
+新增诱发地震数据的使用入口见[目录清单、注水时间图、对时核查与缺失值修复](experiments/revision/injection_usability/README.md)。
+
+
 ## 再新增 5 个训练事件数大于 1,000 的区域
 
 2026-11-18 本轮新增 5 个区域，目前这一轮扩充系列共有 12 个区域满足训练事件数严格大于 1,000。所有数量均在实际注水观测期配对、去除同刻歧义、按训练前缀估计 MAXC，并严格取 M > Mc 后计算。沿用 70% / 15% / 15% 时间顺序切分。
@@ -82,26 +85,18 @@ Rittershoffen 新的高分辨率目录也已检索到，但 CDGP 下载接口本
 
 每个数据集的 `data/<名称>/raw/` 保存发布方原件，`sources.json` 记录来源、署名、许可及 SHA-256。`processed/` 中的 `*_eq_processed.csv` 为逐事件表，`*_inj_processed.csv` 为配套注入观测，`*_summary.json` 记录筛选及缺测数。时间、震级、注入量按各来源的实际分辨率保留。运行 `python scripts/data/prepare_induced_catalogs.py` 可重新校验原件并生成处理表。
 
-这批新增诱发目录以每个场地或发布目录至少 500 个有有效震级、可区分的事件为收录门槛，按震级截断前的记录计数。Newberry 2012（172）和浦项（98）已移出当前数据发布。缺震级事件仍可用于时间分析。下表记录实际入库的作业数据；Tony Creek、Kiskatinaw 和 Lacq 的处理表目前只收录地震事件。
+这批新增诱发目录以每个场地或发布目录至少 500 个有有效震级、可区分的事件为收录门槛，按震级截断前的记录计数。Newberry 2012（172）和浦项（98）已移出当前数据发布。缺震级事件仍可用于时间分析。下表只收录有配套注水时间序列的目录。
 
 | 数据集 | 已入库事件（有震级） | 首末事件年份 | 可使用的作业记录 |
 |---|---:|---|---|
 | `Paradox_Valley`，美国科罗拉多州 | 5,341（5,341） | 1991–2013 | 6,815 条日均注入流量和地面压力记录 |
 | `Aspo_HRL2015`，瑞典 Äspö 地下实验室 | 19,712（4,287） | 2015 | 六次水力压裂、七段记录，按秒汇总流量和区间压力 |
-| `KNMI_Induced`，荷兰及周边台网覆盖区 | 4,316（4,316） | 1986–2025 | 官方诱发或触发事件目录 |
-| `Tony_Creek`，加拿大艾伯塔 | 18,040（17,776） | 2016 | 四井水力压裂监测 |
-| `Kiskatinaw`，加拿大不列颠哥伦比亚 | 8,731（8,731） | 2017–2020 | 页岩气区水力压裂 |
 | `FORGE2024`，美国犹他州 | 2,900（2,900） | 2024 | 两口井秒级净注液流量与井口压力，1,912 个事件有同期泵注观测 |
-| `Lacq_SISLACQ2021`，法国 Lacq | 1,526（1,518） | 2021–2026 | 气田开采和废水回注区 |
 
 - **Paradox Valley。** 美国垦务局原目录含 6,033 条。处理表采用注入年代的 a 级相对定位事件，按报告限定深度小于井口以下 8.5 km（井口海拔 1,540 m），保留 MD 和 ML 标签。日均流量按美制加仑换算，时间列保留来源日历日期，1 个缺流量日留空。震例的归因适用于注入区序列，位置等级表示定位方法。[原件与技术报告](https://www.usbr.gov/uc/progact/paradox/index.html) · [井口高程依据](https://www.usbr.gov/uc/DocLibrary/Reports/Paradox/uc-2024annualreport-paradoxvalleyseismicnetwork-508-20250800.pdf)
 - **Äspö。** 连续声发射目录共 19,756 行。按 GFZ 字段说明从事件名读取 UTC；另一列的秒位与日期中的日相等，全表已逐行复核，其原值保留在处理表中。去掉 11 条完全重复行，剔除同一标识下相互冲突的 2 条记录，再选取水力记录覆盖的事件。缺相对声发射震级 MAE 的 15,425 个事件保留供时间分析。局部坐标为 Äspö96。每条流量仅汇总截至该秒的观测，记录各秒的采样数；发布方给出的水力记录绝对授时精度为 1 秒。[GFZ 数据](https://doi.org/10.5880/GFZ.2.6.2023.004) · [采集与实验说明](https://essd.copernicus.org/articles/16/295/2024/)
-- **KNMI。** QuakeML 查询范围截至 2026-01-01，事件类型限定为 `induced or triggered event`。4,317 条返回记录中，采用人工定位且状态为 final、reviewed 或 confirmed 的 4,316 条。保留机构事件 ID、首选震源和首选震级 ID，以及 MLn、MLnq、MLs 的区别。覆盖 KNMI 服务区的多个地点。[KNMI FDSN 服务](https://rdsa.knmi.nl/fdsnws/event/1/)
 
-- **Tony Creek。** 采用 ToC2ME 经质量筛选的事件，每个事件有独立编号，保留作者的 Mw 和局部坐标，以及 264 个缺震级事件。源表的时间精确到秒，深度不确定性较大。[作者目录](https://doi.org/10.5281/zenodo.3900657)
-- **Kiskatinaw。** 所有记录的源事件类型均为 `induced event`，保留原 ID、区域震级标度 ML_WCSB、拾取数和定位不确定度。[作者目录](https://doi.org/10.5281/zenodo.8074897)
 - **Utah FORGE 2024。** 采用地表地震台网和临时节点阵列发布的四月目录。震级按犹他大学台网 ML 标定，深度沿用作者局部基准。与 FORGE2022 为同场地不同期次，按场地留出时应放在同一组。[作者目录](https://doi.org/10.5281/zenodo.12817881)
-- **Lacq。** 采用作者筛选的推定诱发、定位受约束子集 `CATALOG_LACQ.txt`。主震级为 ML，原表的 Mw 由 ML 换算，8 个事件缺震级。时间、定位误差、参与震相数和峰值地速均可溯源。[GFZ 数据及字段说明](https://doi.org/10.5880/fidgeo.2026.041)
 
 ## EGS Collab 诱发微震（美国 SURF，2018 年 5 月）
 
@@ -279,3 +274,63 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/data/prepare_source_expa
 重建：`python scripts/data/prepare_bedretto.py`（pandas、numpy、h5py）。项目环境复跑、来源 SHA-256、训练 Mc 与项目实现、切分计数、流量换算和观测窗覆盖均已核验。[配对与空间审计](data/Bedretto_VALTER/pairing_audit.json) 列明检查范围，未获地理字段的目录不声称已认证。
 
 继续检索的候选不计数：Grimsel 已取得作者地震及注水 MAT，原文件时区未注明、坐标为局部坐标，待核验；Raton 已取得作者地震目录，但尚未取得可配对的注水原件；Oklahoma/Kansas 高分辨率目录的期刊附件暂无法下载。候选不能替代 4 个尚缺的合格目录。
+
+## Grimsel ISC (2026-11-20)
+
+Eleven injection experiments at one site. Use the native experiment clock and local coordinates. Paired events: 4968. Train-only MAXC: -5.35. Strict M > Mc train/validation/test: 2663/672/557. Use per-experiment observation windows for likelihood. Injection rates are in m3/min. Rebuild with python scripts/data/prepare_stimulation_mat.py Grimsel_ISC.
+
+## 2026-11-20: five paired injection sites
+
+Counts are after chronological 70/15/15 splitting, training-only MAXC (0.1 bins) and strict M > Mc. Bedretto is outside this batch.
+
+| Directory | Paired | Mc | Train | Validation | Test |
+|---|---:|---:|---:|---:|---:|
+| Grimsel_ISC | 4968 | -5.35 | 2663 | 672 | 557 |
+| Paralana | 4752 | 0.05 | 2582 | 565 | 661 |
+| Musreau_Lake | 14295 | 0.25 | 5801 | 1102 | 1186 |
+| MSEEL_MIP3H | 11836 | -2.25 | 5156 | 967 | 1439 |
+| Rotokawa | 12262 | 0.45 | 4761 | 1154 | 1245 |
+
+Grimsel and Paralana use the original shared experimental clock. Keep each experiment and its coverage windows separate. Musreau uses four wells with simultaneous daily volume reports and the study main-area bounds. MIP-3H uses contractor job time plus reported subsecond location time, the same stage, and continuous one-second clean-fluid-rate records. One MIP event timestamp tie and seven Rotokawa timestamp ties remain; retain original event IDs.
+
+Rotokawa uses preferred ML and the three-well spatial bounds of Yu et al. The hourly mass-flow workbook (t/h) has no verified time zone. Event coverage uses the intersection under UTC, NZST and NZDT. Exact hourly flow assignment remains unverified. Preserve well-specific flow values and pressure gaps.
+
+Rebuild with scripts/data/prepare_stimulation_mat.py (Grimsel_ISC or Paralana), scripts/data/prepare_musreau.py, and scripts/data/prepare_mseel_rotokawa.py (MSEEL_MIP3H or Rotokawa). Source links and checksums are beside each processed directory.
+
+## Five regional wastewater injection catalogs
+
+Chronological 70/15/15 event split. MAXC is estimated on the training prefix using 0.1 bins. Counts below retain M > Mc. Monthly totals become eligible as features only after the local month ends; regulator filing delays may be longer. Well coverage and time resolution differ from event-scale stimulation records.
+
+| Dataset | Wells | Months | Paired events | Mc | Train | Validation | Test |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Oklahoma_Lincoln | 83 | 72 | 12614 | 1.35 | 5683 | 1539 | 1636 |
+| Oklahoma_Oklahoma | 24 | 72 | 19722 | 1.05 | 8548 | 2350 | 2466 |
+| Oklahoma_Woodward | 11 | 72 | 7815 | 1.25 | 4071 | 904 | 866 |
+| Raton_LasAnimas | 21 | 70 | 14712 | 0.05 | 7012 | 1432 | 1543 |
+| Raton_Colfax | 7 | 70 | 51620 | -0.25 | 20372 | 4277 | 4538 |
+
+The three Oklahoma counties share the Skoumal et al. template catalog and Oklahoma Corporation Commission filings. Only metered saltwater disposal filings are used. Events within 2 seconds and approximately 5 km of paired events in the nine previously registered Oklahoma counties were excluded. Rebuild with `python scripts/data/prepare_oklahoma_templates.py`.
+
+The two Raton regions share the earthquake catalog and Hill et al. well histories. They are separate regional samples within one basin. A latitude buffer (36.98 to 37.02 degrees, endpoints retained on their respective sides) separates catalogs. The 21 verified northern wells and seven southern wells are disjoint. San Pablo 11-4 is excluded. Rates in m3/day are converted back to monthly totals using calendar days. Only August 2016 through May 2022 is used; later rows in the source are a constant-rate forecast. Rebuild with `python scripts/data/prepare_raton.py`.
+
+## Additional paired regions (2026-11-20)
+
+Counts use chronological 70/15/15 splits before thresholding and training-only MAXC (0.1 bins, M > Mc).
+
+| Dataset | Paired | Mc | Train | Validation | Test | Independent water observations |
+|---|---:|---:|---:|---:|---:|---|
+| Oklahoma_EastCentral | 4462 | 1.25 | 2120 | 476 | 568 | 72 monthly totals, 238 wells |
+| Oklahoma_WestCentral | 4913 | 1.45 | 2255 | 277 | 293 | 108 monthly totals, 244 wells |
+| Ohio_Harrison | 6072 | -1.05 | 2663 | 789 | 719 | 12 water-job totals, 12 wells |
+| HFTS1_Sugg | 93042 | -2.25 | 41528 | 10177 | 8425 | 28 water-phase tracer group volumes, 8 wells |
+| HFTS2_Boxwood | 27134 | -2.15 | 8803 | 1518 | 1240 | 3 water-job totals, 3 wells |
+
+Oklahoma uses OCC metered saltwater disposal filings in both regions. EastCentral groups Pottawatomie, Seminole and Okfuskee counties and uses the 2011-2016 Skoumal catalog. WestCentral uses the 2015-2023 OGS archive; its 11 counties are listed in sources.json. A valid local county-month report is required for pairing. These are regional activity catalogs; individual earthquake causes are not labeled. Rebuild using prepare_oklahoma_templates.py and prepare_oklahoma_westcentral.py in scripts/data.
+
+Ohio_Harrison groups two nearby pads (Ryser and Hamilton) as one region. Keep the disclosed job windows separate across gaps. Water totals are per completed job. The event sources provide origin time and magnitude, with pad association but without individual epicenter coordinates. Rebuild with scripts/data/prepare_ohio_harrison.py.
+
+HFTS1_Sugg uses final Sugg A-171 event solutions from Reagan County paired by treated well and stage. The CFT water-phase report gives volumes for groups of stages, each with a stimulation date. Processed timestamps apply a fixed two-local-calendar-day lag because some events in the assigned group cross midnight after that date; actual public filing delays can be longer. Temporal gaps between monitored stages have unknown exposure. Rebuild with scripts/data/prepare_hfts1_sugg.py.
+
+HFTS2_Boxwood uses the final multi-well misfit-filtered Boxwood 1H, 2H and 4H catalogs in Loving County. Independent water measurements consist of three completed-job totals. Pump slurry and pressure readings are attached to individual detected events and are unsuitable as same-event predictors or as continuous water flow. FracFocus timestamps do not specify a timezone; events are kept only in the common job interval under UTC and local civil time. Date conversion does not establish actual filing time. Rebuild with scripts/data/prepare_hfts2_boxwood.py.
+
+Both HFTS sites have distinct operators/locations and well identifiers. For transfer experiments, account for common monitoring or reporting sources across regions. Independent water resolution is much coarser than origin times in all five regions.

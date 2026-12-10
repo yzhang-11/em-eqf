@@ -1,10 +1,8 @@
 """Rebuild induced-seismicity catalogs from their pinned raw files. Requires pandas and numpy; FORGE2024 also uses python-calamine."""
 import argparse
-import gzip
 import hashlib
 import json
 import tarfile
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -50,23 +48,6 @@ def paradox(raw):
                          "missing_daily_flow": int(inj.mean_inj_rate_m3_min.isna().sum())}
 
 
-def sheet_rows(book, number, strings, columns):
-    # Read only populated cells from the published XLSX.
-    with book.open(f"xl/worksheets/sheet{number}.xml") as f:
-        for _, row in ET.iterparse(f, events=["end"]):
-            if not row.tag.endswith("}row"):
-                continue
-            values = {}
-            for cell in row.findall("{*}c"):
-                col = cell.get("r").rstrip("0123456789")
-                value = cell.findtext("{*}v")
-                if col in columns and value is not None:
-                    values[col] = strings[int(value)] if cell.get("t") == "s" else value
-            if values:
-                yield int(row.get("r")), values
-            row.clear()
-
-
 def aspo(raw):
     source = pd.read_csv(raw / "aspo_catalog_niemz2020.csv", sep=";", dtype={"name": str})
     unique = source.drop_duplicates()
@@ -109,61 +90,6 @@ def aspo(raw):
         "conflicting_id_rows_excluded": int(conflicts.sum()), "outside_pump_span": len(events) - len(paired),
         "seconds_field": "UTC event name per GFZ format; source_origin_time has day in seconds position",
         "with_MAE": int(paired.magnitude.notna().sum()), "absolute_pump_timing_precision_seconds": 1}
-
-
-def knmi(raw):
-    with gzip.open(raw / "induced_1986_2025.xml.gz") as f:
-        source = ET.parse(f).findall(".//{*}event")
-    rows = []
-    for e in source:
-        if e.findtext("{*}type") != "induced or triggered event":
-            raise ValueError("Unexpected KNMI event type")
-        def preferred(tag, id_tag):
-            return next(n for n in e.findall("{*}" + tag) if n.get("publicID") == e.findtext("{*}" + id_tag))
-        origin = preferred("origin", "preferredOriginID")
-        mag = preferred("magnitude", "preferredMagnitudeID")
-        status = origin.findtext("{*}evaluationStatus")
-        if origin.findtext("{*}evaluationMode") != "manual" or status not in {"final", "reviewed", "confirmed"}:
-            continue
-        def value(node, field):
-            return node.findtext("{*}" + field + "/{*}value")
-        rows.append(dict(event_id=e.get("publicID"), time_iso=value(origin, "time"), magnitude=float(value(mag, "mag")),
-                         magnitude_type=mag.findtext("{*}type"), latitude=float(value(origin, "latitude")),
-                         longitude=float(value(origin, "longitude")), depth_km=float(value(origin, "depth")) / 1000,
-                         origin_status=status, origin_id=origin.get("publicID"), magnitude_id=mag.get("publicID")))
-    events = pd.DataFrame(rows)
-    events.time_iso = pd.to_datetime(events.time_iso, format="mixed", utc=True)
-    return events, None, {"raw_events": len(source), "excluded_origin_quality": len(source)-len(events)}
-
-
-def tony_creek(raw):
-    with ZipFile(raw / "Catalog_JGR.xlsx") as book:
-        strings = ["".join(node.itertext()) for node in ET.fromstring(book.read("xl/sharedStrings.xml"))]
-        rows = sheet_rows(book, 1, strings, set("ABCDEFGHIJ"))
-        _, header = next(rows)
-        fields = ["Number", "Month", "Day", "Hour", "Minute", "Second", "Easting (m)",
-                  "Northing (m)", "Depth (m)", "Magnitude Mw"]
-        columns = list("ABCDEFGHIJ")
-        if [header[c] for c in columns] != fields:
-            raise ValueError("Unexpected ToC2ME workbook header")
-        eq = pd.DataFrame([row for _, row in rows], columns=columns).astype(float)
-    clock = eq[list("BCDEF")].set_axis(["month", "day", "hour", "minute", "second"], axis=1)
-    events = pd.DataFrame({
-        "event_id": eq.A.astype("int64"), "time_iso": pd.to_datetime(clock.assign(year=2016), utc=True),
-        "magnitude": eq.J, "magnitude_type": "Mw", "easting_local_m": eq.G,
-        "northing_local_m": eq.H, "depth_source_m": eq.I,
-    })
-    return events, None, {"raw_events": len(eq), "time_resolution_seconds": 1}
-
-
-def kiskatinaw(raw):
-    eq = pd.read_csv(raw / "EarthquakeCatalog_KiskatinawArea_Rothetal_Dec2020.csv")
-    if not eq.event_type.eq("induced event").all():
-        raise ValueError("Unexpected Kiskatinaw event type")
-    events = eq.rename(columns={"ID": "event_id", "origin": "time_iso", "mag_type": "magnitude_type",
-                                "depth": "depth_km"}).drop(columns=["date", "time"])
-    events.time_iso = pd.to_datetime(events.time_iso, utc=True, format="ISO8601")
-    return events, None, {"raw_events": len(eq)}
 
 
 def forge2024(raw):
@@ -213,25 +139,7 @@ def forge2024(raw):
         "wells": sorted({f.well.iloc[0] for f in frames})}
 
 
-def lacq(raw):
-    columns = ["latitude", "longitude", "depth_km", "magnitude", "year", "month", "day", "hour",
-               "minute", "second", "rms_seconds", "n_phases", "horizontal_uncertainty_km",
-               "vertical_uncertainty_km", "azimuthal_gap_deg", "pgv_max_mm_s", "mw_from_ml"]
-    events = pd.read_csv(raw / "CATALOG_LACQ.txt", sep=r"\s+", comment="#", names=columns)
-    clock = events[["year", "month", "day", "hour", "minute"]].astype(int)
-    time = pd.to_datetime(clock, utc=True) + pd.to_timedelta(events.second, unit="s")
-    if time.duplicated().any():
-        raise ValueError("Ambiguous Lacq origin time used as event identity")
-    events = events.drop(columns=[*clock.columns, "second"])
-    events.insert(0, "event_id", "lacq:" + time.dt.strftime("%Y%m%dT%H%M%S.%fZ"))
-    events.insert(1, "time_iso", time)
-    events["magnitude_type"] = "ML"
-    return events, None, {"raw_events": len(events), "selection": "author-constrained CATALOG_LACQ"}
-
-
-BUILDERS = {"Paradox_Valley": paradox, "Aspo_HRL2015": aspo, "KNMI_Induced": knmi,
-            "Tony_Creek": tony_creek, "Kiskatinaw": kiskatinaw, "FORGE2024": forge2024,
-            "Lacq_SISLACQ2021": lacq}
+BUILDERS = {"Paradox_Valley": paradox, "Aspo_HRL2015": aspo, "FORGE2024": forge2024}
 
 
 def build(name, data_dir):

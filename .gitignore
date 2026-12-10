@@ -143,3 +143,12 @@ data/*/cache/
 /data/USGS_PuertoRico/raw/source_snapshot_20261105
 /data/USGS_Utah/processed/standard_source_20261105.parquet
 /data/USGS_Utah/raw/source_snapshot_20261105
+
+# Published induced-data audit, excluding standalone previews and exploratory exports.
+!experiments/revision/injection_usability/*.md
+!experiments/revision/injection_usability/*.csv
+!experiments/revision/injection_usability/selected_intervals.parquet
+!experiments/revision/injection_usability/injection_event_timelines.pdf
+!experiments/revision/injection_usability/reconciled/*.md
+!experiments/revision/injection_usability/reconciled/*.csv
+!experiments/revision/injection_usability/reconciled/occ_accepted_forms.zip

@@ -1,0 +1,10 @@
+{
+  "sources": [
+    "https://edx.netl.doe.gov/dataset/mseel-mip-microseismic-data",
+    "https://edx.netl.doe.gov/dataset/mseel-mip-3h-well-data"
+  ],
+  "sha256": {
+    "Microseismic Locations for MIP-3H.zip": "95ecd2cabfbd894b30eb0b21dcfe394c8d230a573e8eb7e3273a304a14d445cf",
+    "Pump data for MIP-3H_CSV&RDV formats.zip": "efdc32ac0615c52ee779fea2c0471e8fcfd05a8d921ca929af815b547fd6b5c9"
+  }
+}

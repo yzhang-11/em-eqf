@@ -1,0 +1,10 @@
+{
+  "sources": [
+    "https://github.com/RyanJamesSchultz/MusreauLake/tree/d4f940e206b5b992d083fb7f3a3b0133addcd5ce",
+    "https://doi.org/10.1093/gji/ggad226"
+  ],
+  "sha256": {
+    "INJ.mat": "f3bf7f7b43e3c75efc91fcfa777508d4382ba9e21d99c42141784f99fce0b9d9",
+    "TableS1.csv": "bbcb6cee5189f58ac883941c72839197dd9bb6e05eb53267f5eb9175862f40da"
+  }
+}

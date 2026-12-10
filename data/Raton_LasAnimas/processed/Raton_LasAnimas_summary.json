@@ -1,0 +1,25 @@
+{
+  "dataset": "Raton_LasAnimas",
+  "events": 14712,
+  "with_magnitude": 14712,
+  "spatial_events_before_pairing": 20719,
+  "tied_time_rows_excluded": 0,
+  "invalid_volume_rows": 0,
+  "conflicting_well_periods": 0,
+  "repeat_well_period_rows": 0,
+  "injection_rows": 70,
+  "periods_with_flow": 70,
+  "wells_with_valid_reports": 21,
+  "pump_resolution": "calendar month",
+  "first_event": "2016-08-04T17:17:30.492000+00:00",
+  "last_event": "2022-05-31T15:47:26.153000+00:00",
+  "val_start_ts": "2020-03-04T02:20:39.366500+00:00",
+  "test_start_ts": "2021-04-23T18:06:09.063000+00:00",
+  "mc": 0.05,
+  "mc_method": "training-prefix MAXC, bin width 0.1, retain M > Mc",
+  "n_scored": [
+    7012,
+    1432,
+    1543
+  ]
+}

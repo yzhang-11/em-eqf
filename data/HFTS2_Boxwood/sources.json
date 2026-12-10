@@ -1,0 +1,33 @@
+{
+  "dataset": "HFTS2_Boxwood",
+  "files": [
+    {
+      "file": "Borehole_Seismic_Aniso_Events_1H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "sha256": "661950f5feb47a37a9d51cb990429bf5ade7f24115c79c0d6ca7ca11ff8f6392",
+      "source": "https://edx.netl.doe.gov/dataset/microseismic-data-and-reports",
+      "archive": "05_Post_Processing.zip",
+      "member": "05_Post_Processing/02_Final_Event_Catalogues/Boxwood_1H/02_MultiWell_Vert_Misfit/Borehole_Seismic_Aniso_Events_1H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv"
+    },
+    {
+      "file": "Borehole_Seismic_Aniso_Events_2H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "sha256": "3d6425b6cdf09aff01933a73eb01ec4a032b377481a8f548e4728f9480f54d84",
+      "source": "https://edx.netl.doe.gov/dataset/microseismic-data-and-reports",
+      "archive": "05_Post_Processing.zip",
+      "member": "05_Post_Processing/02_Final_Event_Catalogues/Boxwood_2H/02_MultiWell_Vert_Misfit/Borehole_Seismic_Aniso_Events_2H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv"
+    },
+    {
+      "file": "Borehole_Seismic_Aniso_Events_4H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv",
+      "sha256": "6db41ede5f90de856864d4da23f2c36a801e4e659a28ff335554c69ff966f8d1",
+      "source": "https://edx.netl.doe.gov/dataset/microseismic-data-and-reports",
+      "archive": "05_Post_Processing.zip",
+      "member": "05_Post_Processing/02_Final_Event_Catalogues/Boxwood_4H/02_MultiWell_Vert_Misfit/Borehole_Seismic_Aniso_Events_4H_AllStages_MultiWell_Horz_Misfit_Filtered_06112019.csv"
+    },
+    {
+      "file": "boxwood_fracfocus.csv",
+      "sha256": "be3ba299809dc14a861c763bd038a4e7a64cbf9c9ad69bc8623e6214145099f2",
+      "source": "https://storage.googleapis.com/open-ff-common/repos/current_repo/pickles/disclosures.parquet",
+      "snapshot_sha256": "952a5684b609828ef86a441e2732b8b3572aa2c81e3c5595253a161d5d410637",
+      "selection": "Nonduplicate 2019 Texas BOXWOOD 55-1-12 UNIT 1H, 2H, 4H disclosures."
+    }
+  ]
+}

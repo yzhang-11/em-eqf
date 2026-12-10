@@ -1,0 +1,12 @@
+{
+  "paired_events": 4752,
+  "train_mc": 0.05000000000000002,
+  "counts": {
+    "test": 661,
+    "train": 2582,
+    "validation": 565
+  },
+  "experiments": 1,
+  "time_basis": "Shared author MAT native datetime milliseconds; timezone unspecified. Use within experiment elapsed time.",
+  "source": "https://github.com/RyanJamesSchultz/ORACLE/tree/9e59a42a6c19e4712533ad15e17275ee5bae7448"
+}

@@ -1,0 +1,12 @@
+{
+  "paired_events": 4968,
+  "train_mc": -5.350000000000002,
+  "counts": {
+    "test": 557,
+    "train": 2663,
+    "validation": 672
+  },
+  "experiments": 11,
+  "time_basis": "Shared author MAT native datetime milliseconds; timezone unspecified. Use within experiment elapsed time.",
+  "source": "https://github.com/RyanJamesSchultz/CAPugl/tree/7780d5ad9328f9e2771bcc08aff94896d448daef"
+}

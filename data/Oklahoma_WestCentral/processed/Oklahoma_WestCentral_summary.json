@@ -1,0 +1,25 @@
+{
+  "dataset": "Oklahoma_WestCentral",
+  "events": 4913,
+  "with_magnitude": 4913,
+  "spatial_events_before_pairing": 4956,
+  "tied_time_rows_excluded": 43,
+  "invalid_volume_rows": 0,
+  "conflicting_well_periods": 1988,
+  "repeat_well_period_rows": 2712,
+  "injection_rows": 108,
+  "periods_with_flow": 108,
+  "wells_with_valid_reports": 244,
+  "pump_resolution": "calendar month",
+  "first_event": "2015-01-17T22:44:56.606999+00:00",
+  "last_event": "2023-12-30T16:31:33+00:00",
+  "val_start_ts": "2022-09-27T05:52:41.500000+00:00",
+  "test_start_ts": "2023-04-10T09:12:05+00:00",
+  "mc": 1.45,
+  "mc_method": "training-prefix MAXC, bin width 0.1, retain M > Mc",
+  "n_scored": [
+    2255,
+    277,
+    293
+  ]
+}

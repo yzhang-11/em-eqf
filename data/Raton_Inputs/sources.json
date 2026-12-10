@@ -1,0 +1,26 @@
+{
+  "files": [
+    {
+      "file": "Raton_UpdatedInjection_BAU.csv",
+      "url": "https://zenodo.org/records/10472485/files/Raton_main.zip",
+      "sha256": "82329f2dfba00579343d51aa3003da15a951c20252a932dbf73a1636c77986c3",
+      "zip_member": "Raton_main/PostProcessedAbaqusFiles/BAU/data/Raton_UpdatedInjection_BAU.csv"
+    },
+    {
+      "file": "catalog_all_up_mag.pf",
+      "url": "https://zenodo.org/records/15751302/files/catalog_all_up_mag.pf",
+      "sha256": "f6b7c9367135e129eae44b173252860cdbbaf6af41a3f9d5ebfd99e77f1ecfa3"
+    }
+  ],
+  "regions": [
+    "Raton_LasAnimas",
+    "Raton_Colfax"
+  ],
+  "references": [
+    "https://doi.org/10.5281/zenodo.10472485",
+    "https://doi.org/10.5281/zenodo.15751302",
+    "https://doi.org/10.1785/0120140009",
+    "https://escholarship.org/uc/item/6nj145rb",
+    "https://ocdimage.emnrd.nm.gov/Imaging/FileStore/santafe/wf/20260518/30007204160000_05_18_2026_03_50_44.pdf"
+  ]
+}

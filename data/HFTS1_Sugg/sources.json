@@ -1,0 +1,66 @@
+{
+  "dataset": "HFTS1_Sugg",
+  "files": [
+    {
+      "file": "Laredo Petroleum Inc. Sugg A 171 #4SM Rd9 161010.xlsm",
+      "sha256": "623c4a9bb8074225ac53782212503bb9060d7c54a760c604d00046d351985c14",
+      "package": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-chemical-and-ra-tracer-data-1",
+      "archive": "protechnics-tracer-reports.zip",
+      "member": "Protechnics Chemical Reports 10-2016/Laredo Petroleum Inc. Sugg A 171 #4SM Rd9 161010.xlsm"
+    },
+    {
+      "file": "Laredo Petroleum Inc. Sugg A 171 #4SU Rd9 161010.xlsm",
+      "sha256": "3009c9da512d0b0db48dea6b567061aed5f760123354ed224c8dd5e340c57ac1",
+      "package": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-chemical-and-ra-tracer-data-1",
+      "archive": "protechnics-tracer-reports.zip",
+      "member": "Protechnics Chemical Reports 10-2016/Laredo Petroleum Inc. Sugg A 171 #4SU Rd9 161010.xlsm"
+    },
+    {
+      "file": "Laredo Petroleum Inc. Sugg A 171 #6SM Rd8 161010.xlsm",
+      "sha256": "34c2738d27ce9b6bd63e7a42402440f489b1a8e24301cf0aafb6eff151891c5d",
+      "package": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-chemical-and-ra-tracer-data-1",
+      "archive": "protechnics-tracer-reports.zip",
+      "member": "Protechnics Chemical Reports 10-2016/Laredo Petroleum Inc. Sugg A 171 #6SM Rd8 161010.xlsm"
+    },
+    {
+      "file": "Laredo Petroleum Inc. Sugg A 171 #6SU Rd9 161010.xlsm",
+      "sha256": "f5237a11fb3e54698835b524536f8cc34abfcf359af561842fd41ba18ebc7079",
+      "package": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-chemical-and-ra-tracer-data-1",
+      "archive": "protechnics-tracer-reports.zip",
+      "member": "Protechnics Chemical Reports 10-2016/Laredo Petroleum Inc. Sugg A 171 #6SU Rd9 161010.xlsm"
+    },
+    {
+      "file": "Laredo Petroleum Inc. Sugg A 171 #7RM Rd10 161010.xlsm",
+      "sha256": "aaab1ee9737a17127c167a0d4f187a610c3594b7b6ff42762b413efb808bae20",
+      "package": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-chemical-and-ra-tracer-data-1",
+      "archive": "protechnics-tracer-reports.zip",
+      "member": "Protechnics Chemical Reports 10-2016/Laredo Petroleum Inc. Sugg A 171 #7RM Rd10 161010.xlsm"
+    },
+    {
+      "file": "Laredo Petroleum Inc. Sugg A 171 #7SU Rd9 161010.xlsm",
+      "sha256": "fc981f7210b3b626bf3fe41b70720b9695665461baa310b763b9b4aaf84a619d",
+      "package": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-chemical-and-ra-tracer-data-1",
+      "archive": "protechnics-tracer-reports.zip",
+      "member": "Protechnics Chemical Reports 10-2016/Laredo Petroleum Inc. Sugg A 171 #7SU Rd9 161010.xlsm"
+    },
+    {
+      "file": "Laredo Petroleum Inc. Sugg A 171 #8SM Rd10 161010.xlsm",
+      "sha256": "c7b8ea8705f7a715282643ea8ec3cd3d820841f7e1eea0fbdc7291d46c398666",
+      "package": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-chemical-and-ra-tracer-data-1",
+      "archive": "protechnics-tracer-reports.zip",
+      "member": "Protechnics Chemical Reports 10-2016/Laredo Petroleum Inc. Sugg A 171 #8SM Rd10 161010.xlsm"
+    },
+    {
+      "file": "Laredo Petroleum Inc. Sugg A 171 #8SU Rd11 161011.xlsm",
+      "sha256": "22dc6c34744420fd5061ccd3b22111d398dbd8c49135c9982e61b7d80df8c7b8",
+      "package": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-chemical-and-ra-tracer-data-1",
+      "archive": "protechnics-tracer-reports.zip",
+      "member": "Protechnics Chemical Reports 10-2016/Laredo Petroleum Inc. Sugg A 171 #8SU Rd11 161011.xlsm"
+    },
+    {
+      "file": "sugg-a-171-pads-events.csv",
+      "sha256": "c65984ec5da011c5a05e6645eb447a66aedce8af48c38f1d7249d832b2063226",
+      "url": "https://edx.netl.doe.gov/dataset/hfts-1-phase-1-microseismic-data-and-results"
+    }
+  ]
+}

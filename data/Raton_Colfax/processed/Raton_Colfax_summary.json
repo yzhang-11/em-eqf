@@ -1,0 +1,25 @@
+{
+  "dataset": "Raton_Colfax",
+  "events": 51620,
+  "with_magnitude": 51620,
+  "spatial_events_before_pairing": 58576,
+  "tied_time_rows_excluded": 0,
+  "invalid_volume_rows": 0,
+  "conflicting_well_periods": 0,
+  "repeat_well_period_rows": 0,
+  "injection_rows": 70,
+  "periods_with_flow": 70,
+  "wells_with_valid_reports": 7,
+  "pump_resolution": "calendar month",
+  "first_event": "2016-08-01T07:15:23.608000+00:00",
+  "last_event": "2022-06-01T04:45:15.992000+00:00",
+  "val_start_ts": "2020-08-12T13:16:17.758500+00:00",
+  "test_start_ts": "2021-05-01T05:03:38.383000+00:00",
+  "mc": -0.25,
+  "mc_method": "training-prefix MAXC, bin width 0.1, retain M > Mc",
+  "n_scored": [
+    20372,
+    4277,
+    4538
+  ]
+}
