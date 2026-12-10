@@ -49,7 +49,7 @@ grid:
         epochs: 60
     - name: trial_0010_40ep
       source_trial: 10
-      overrides:
+      overrides: &trial_0010_40ep
         <<: *trial_0010_lr
         epochs: 40
     - name: trial_0010_30ep
@@ -57,6 +57,26 @@ grid:
       overrides: &trial_0010_30ep
         <<: *trial_0010_lr
         epochs: 30
+    - name: trial_0010_30ep_pretrain_azdx_v1
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_30ep
+        resume_path: &azdx_v1_pretrain ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_6000ep_seed_0/last_model_1.pth
+    - name: trial_0010_40ep_pretrain_azdx_v1
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_40ep
+        resume_path: *azdx_v1_pretrain
+    - name: trial_0010_30ep_pretrain_azdx_v1_xpos1024
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_30ep
+        resume_path: &azdx_v1_xpos1024_pretrain ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_seed_0/last_model_1.pth
+    - name: trial_0010_40ep_pretrain_azdx_v1_xpos1024
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_40ep
+        resume_path: *azdx_v1_xpos1024_pretrain
     - name: trial_0010_30ep_pretrain_20260508_input_layer0
       source_trial: 10
       overrides:

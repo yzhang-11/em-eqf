@@ -89,6 +89,13 @@ grid:
         mixer_model_config.ssm_cfg.rotary_emb_scale_base: 1024
         mixer_model_config.attn_cfg.rotary_emb_scale_base: 1024
 
+    # Fresh runs with the inclusive SCEDC catalog threshold (M >= Mc).
+    - name: SCEDC_v1_xpos1024_mc_inclusive
+      overrides: *scedc_v1_xpos1024
+
+    - name: SCEDC_minus_b_v1_xpos1024_mc_inclusive
+      overrides: *scedc_minus_b_v1_xpos1024
+
     - name: AZDX_minus_b_v1_xpos1024_6000ep
       source_run: mixer_tpp_20260510-211348
       overrides:

@@ -76,6 +76,7 @@ class SCEDC(Catalog):
 
         catalog_cfg = {
             "mag_completeness": float(mag_completeness),
+            "threshold_operator": ">=",
             "time_processing": "stable-half-resolution-f64-v1",
             "train_start_ts": to_serializable_ts(train_start_ts),
             "val_start_ts": to_serializable_ts(val_start_ts),
@@ -86,10 +87,8 @@ class SCEDC(Catalog):
             catalog_cfg["event_type_filter"] = "ET == eq"
         if self.catalog_file is not None:
             catalog_cfg["source_sha256"] = hashlib.sha256(self.catalog_file.read_bytes()).hexdigest()
-            catalog_cfg["threshold_operator"] = ">="
         elif self.raw_catalog.is_file():
             catalog_cfg["source_sha256"] = hashlib.sha256(self.raw_catalog.read_bytes()).hexdigest()
-            catalog_cfg["threshold_operator"] = ">"
         self.root_dir = build_hashed_catalog_root(root_dir, catalog_cfg, migrate_legacy=False)
         metadata = {
             "name": f"SCEDC",
@@ -167,8 +166,7 @@ class SCEDC(Catalog):
         if "ET" in raw_df.columns:
             raw_df = select_scedc_earthquakes(raw_df)
         raw_df = raw_df.sort_values(by=["date_time"], kind="stable")
-        keep = (raw_df["magnitude"] >= self.metadata["mag_completeness"] if self.catalog_file is not None
-                else raw_df["magnitude"] > self.metadata["mag_completeness"])
+        keep = raw_df["magnitude"] >= self.metadata["mag_completeness"]
         subset_df = raw_df.loc[keep]
 
         start_ts = self.metadata["start_ts"]

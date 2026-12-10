@@ -44,6 +44,7 @@ def _run_magnitude_baselines(args, device):
         args, f"data/{args.dataset}", device
     )
     model = ModelBuilder.by_name(args.model)()(args, device)
+    model.fit(train_loader)
     _, metrics = train_step.test(
         model=model,
         train_loader=train_loader,
@@ -54,6 +55,8 @@ def _run_magnitude_baselines(args, device):
     )
     for split in ("train", "val", "test"):
         metrics[f"num_events_{split}"] = _safe_event_count(args, f"num_events_{split}")
+    if model.training_b is not None:
+        metrics["training_b"] = model.training_b
     OmegaConf.save(args, os.path.join(args.save_dir, "config.yaml"))
     save_metrics(args.save_dir, "metrics_magnitude.json", metrics)
 

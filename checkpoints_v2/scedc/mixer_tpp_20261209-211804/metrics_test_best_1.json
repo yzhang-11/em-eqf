@@ -1,0 +1,17 @@
+{
+  "nll_train_time": -22.901931762695312,
+  "nll_train_mag": 1.2125545740127563,
+  "nll_train_total": -21.679723739624023,
+  "nll_train_b_smooth": 9.655325889587402,
+  "nll_val_time": -14.051301002502441,
+  "nll_val_mag": 2.2310616970062256,
+  "nll_val_total": -11.808674812316895,
+  "nll_val_b_smooth": 11.564377784729004,
+  "nll_test_time": -15.157976150512695,
+  "nll_test_mag": 1.6707425117492676,
+  "nll_test_total": -13.448753356933594,
+  "nll_test_b_smooth": 38.479454040527344,
+  "num_events_train": 76492,
+  "num_events_val": 23275,
+  "num_events_test": 13009
+}

@@ -1,10 +1,11 @@
 model: sliding_window_magnitude
 task_type: tpp
-# all, sliding_window, or bayesian
+# all, sliding_window, bayesian, or training_constant
 baseline_method: all
-dataset: SCEDC
+# SWC uses the ChuanDian-Standard catalog.
+dataset: ChuanDian
 catalog_cfg:
-  mag_completeness: 2.0
+  mag_completeness: 3.0
 split_by_time: true
 time_order: [train, val, test]
 minibatch_training: false

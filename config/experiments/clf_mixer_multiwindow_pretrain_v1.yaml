@@ -29,14 +29,18 @@ grid:
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_xpos1024_seed_0/last_model_1.pth
     - name: scedc_minus_b_v1_xpos1024
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_minus_b_v1_xpos1024_seed_0/last_model_1.pth
+    - name: scedc_v1_xpos1024_mc_inclusive
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_xpos1024_mc_inclusive_seed_0/last_model_1.pth
+    - name: scedc_minus_b_v1_xpos1024_mc_inclusive
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_minus_b_v1_xpos1024_mc_inclusive_seed_0/last_model_1.pth
     - name: scedc_v1_xpos1024_6000ep
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_xpos1024_6000ep_seed_0/last_model_1.pth
     - name: scedc_minus_b_v1_xpos1024_6000ep
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_minus_b_v1_xpos1024_6000ep_seed_0/last_model_1.pth
 
-gpu_ids: [1]
+gpu_ids: [0,1]
 jobs_per_gpu: 3
-max_parallel: 3
+max_parallel: 6
 exp_root: experiments
 exp_name: clf_mixer_multiwindow_pretrain_v1_bce
 run_test: true
