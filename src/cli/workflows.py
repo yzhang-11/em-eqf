@@ -102,12 +102,16 @@ def run_train(args_cli, args, device):
 
 
 def run_test(args_cli, args, device):
+    test_reduction = getattr(args_cli, "test_reduction", None)
+    if test_reduction is not None and getattr(args, "task_type", None) != "tpp":
+        raise ValueError("--test_reduction requires a TPP model")
     if args.model == "sliding_window_magnitude":
         return _run_magnitude_baselines(args, device)
     checkpoint_path = build_test_checkpoint_path(args_cli, args.save_dir)
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     baseline_method = getattr(args, "baseline_method", "all")
     args = config_setup.load_args_from_checkpoint(args, checkpoint)
+    args.testing = True
     output_dir = args.save_dir
     weight = getattr(args_cli, "persistence_weight", None)
     if weight is not None:
@@ -145,8 +149,11 @@ def run_test(args_cli, args, device):
             model, train_loader, val_loader, test_loader, device, output_dir, args.Tfore, args.Twindow, weight,
         )
     elif args.task_type == "tpp":
+        if test_reduction is not None:
+            output_dir = os.path.join(output_dir, f"test_{test_reduction}")
+            os.makedirs(output_dir, exist_ok=True)
         test_nll_kwargs = {
-            "reduction": getattr(args, "loss_reduction", None),
+            "reduction": test_reduction or getattr(args, "loss_reduction", None),
         }
         _results, metrics = train_step.test(
             model=model,
@@ -155,7 +162,7 @@ def run_test(args_cli, args, device):
             val_loader=val_loader,
             test_loader=test_loader,
             device=device,
-            save_dir=args.save_dir,
+            save_dir=output_dir,
             nll_kwargs=test_nll_kwargs,
         )
         metrics["num_events_train"] = _safe_event_count(args, "num_events_train")

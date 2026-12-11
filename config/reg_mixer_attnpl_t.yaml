@@ -77,6 +77,9 @@ Mf: 3
 Twindow: 360
 Tfore: 180
 dt: 10
+# Test-only forecast-origin stride. Set to Tfore for non-overlapping test windows.
+# null keeps the configured dt. Training and validation always use dt.
+test_dt: null
 context_len: 1
 split_by_time: true
 split_dates:

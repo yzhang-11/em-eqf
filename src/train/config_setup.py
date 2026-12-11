@@ -122,7 +122,7 @@ def load_args_from_checkpoint(cfg, checkpoint):
         final_cfg = OmegaConf.merge(cfg_pruned, restored_cfg)
         # File locations come from this run; learned settings stay checkpoint-defined.
         for key in ("save_dir", "resume_path", "catalog_cfg.root_dir",
-                    "catalog_cfg.data_dir", "catalog_cfg.catalog_file"):
+                    "catalog_cfg.data_dir", "catalog_cfg.catalog_file", "test_dt"):
             value = OmegaConf.select(cfg, key)
             if value is not None:
                 OmegaConf.update(final_cfg, key, value, merge=False)

@@ -1,5 +1,6 @@
 # Training checkpoints and generated run artifacts
 checkpoints/
+checkpoints_prev/
 docs/
 *.pth
 *.pt

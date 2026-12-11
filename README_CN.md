@@ -57,6 +57,12 @@ triplet 格式。
 窗口长度、预测跨度、步长、震级阈值、特征和按时间切分方式在模型 YAML 中配置，
 例如 `Mc`、`Mf`、`Twindow`、`Tfore`、`dt` 和 `split_by_time`。
 
+分类和回归模型支持只在测试集切换时间窗步长。在对应配置（`clf_mixer_attnpl_t.yaml` 或
+`reg_mixer_attnpl_t.yaml`）设置 `test_dt`。省略或设为 `null` 时沿用 `dt`，例如
+`dt: 10` 会产生当前的重叠测试窗。将 `test_dt` 设为与 `Tfore` 相同的数值（分类为 `30`，回归为 `180`）
+会让相邻测试窗首尾相接，形成不重叠测试窗。
+训练和验证仍使用 `dt`。该选项要求 `split_by_time: true` 和 `split_dates`。
+
 ### TPP 目录
 
 TPP 数据集通过 `Catalog` 注册表解析。输入格式由具体目录类决定：有的读取
