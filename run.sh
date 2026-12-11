@@ -98,7 +98,7 @@ python scripts/summarize/summarize_reg_mixer_attnpl_grid.py \
 
 python scripts/run/run_mixer_tpp_grid.py --exp_config config/experiments/mixer_tpp_grid.yaml --exp_name mixer_tpp_ablation_chuandian --skip_train
 
-python scripts/summarize/summarize_mixer_tpp_grid.py --exp_dir experiments/mixer_tpp_ablation_chuandian --ckpt_select last
+python scripts/summarize/summarize_mixer_tpp_grid.py --exp_dir experiments/mixer_tpp_chuandian_3seeds --ckpt_select best
 
 
 python scripts/summarize/summarize_clf_seed_across_experiments.py --seed 1 --out_dir experiments/reports/clf_pretrains_compare_1 --metrics auc,pr_auc,f1,R

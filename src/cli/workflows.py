@@ -103,14 +103,20 @@ def run_train(args_cli, args, device):
 
 def run_test(args_cli, args, device):
     test_reduction = getattr(args_cli, "test_reduction", None)
+    test_precision = getattr(args_cli, "test_precision", None)
     if test_reduction is not None and getattr(args, "task_type", None) != "tpp":
         raise ValueError("--test_reduction requires a TPP model")
+    if test_precision is not None and args.model.lower() not in {"etas", "etas_zhuang"}:
+        raise ValueError("--test_precision requires etas or etas_zhuang")
     if args.model == "sliding_window_magnitude":
         return _run_magnitude_baselines(args, device)
     checkpoint_path = build_test_checkpoint_path(args_cli, args.save_dir)
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     baseline_method = getattr(args, "baseline_method", "all")
     args = config_setup.load_args_from_checkpoint(args, checkpoint)
+    if test_precision is not None:
+        args.use_double_precision = test_precision == "fp64"
+        LOGGER.info("Overriding ETAS evaluation precision to %s", test_precision)
     args.testing = True
     output_dir = args.save_dir
     weight = getattr(args_cli, "persistence_weight", None)
@@ -149,8 +155,9 @@ def run_test(args_cli, args, device):
             model, train_loader, val_loader, test_loader, device, output_dir, args.Tfore, args.Twindow, weight,
         )
     elif args.task_type == "tpp":
-        if test_reduction is not None:
-            output_dir = os.path.join(output_dir, f"test_{test_reduction}")
+        test_options = [option for option in (test_reduction, test_precision) if option is not None]
+        if test_options:
+            output_dir = os.path.join(output_dir, "_".join(["test", *test_options]))
             os.makedirs(output_dir, exist_ok=True)
         test_nll_kwargs = {
             "reduction": test_reduction or getattr(args, "loss_reduction", None),

@@ -41,6 +41,8 @@ def build_parser():
     parser.add_argument("--ckpt_epoch", type=int, default=None, help="Epoch number to load when --ckpt_select epoch")
     parser.add_argument("--test_reduction", choices=("per_time", "per_event"),
                         help="Override TPP NLL normalization during evaluation")
+    parser.add_argument("--test_precision", choices=("fp32", "fp64"),
+                        help="Override model and catalog precision when evaluating ETAS or ETAS Zhuang")
     parser.add_argument("--baseline_method", choices=("all", *RegressionBaselines.names, *MagnitudeBaselines.names),
                         help="Select the baseline output(s) for this run")
     parser.add_argument("--persistence_weight", type=float, help="Blend a direct reg_mixer_attnpl_t test forecast with the preceding window's maximum (0 to 1)")
@@ -87,6 +89,8 @@ def parse_and_prepare_runtime(argv=None):
     args_cli = parser.parse_args(argv)
     if args_cli.test_reduction is not None and args_cli.mode != "test":
         parser.error("--test_reduction requires --mode test")
+    if args_cli.test_precision is not None and args_cli.mode != "test":
+        parser.error("--test_precision requires --mode test")
     if args_cli.persistence_weight is not None:
         if args_cli.mode != "test" or args_cli.model != "reg_mixer_attnpl_t" or not 0 <= args_cli.persistence_weight <= 1:
             parser.error("--persistence_weight requires reg_mixer_attnpl_t test mode and a weight in [0, 1]")

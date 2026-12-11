@@ -1,0 +1,49 @@
+model: etas
+num_event_types: 1
+pad_token_id: 1
+task_type: tpp
+fix_mu: false
+richter_b: null
+base_rate_init: 0.26
+batch_size: 1
+accumulation_steps: 1
+warmup_ratio: 0.1
+learning_rate: 0.01
+weight_decay: 0.005
+loss_reduction: per_time
+etas_history_chunk_size: 9192
+etas_grad_checkpoint: true
+etas_enforce_subcritical: true
+etas_max_branching_ratio: 0.95
+etas_effective_branching_t_max: 10000.0
+etas_enforce_p_gt_one: true
+etas_min_omori_p: 1.001
+etas_constraint_softness: 0.001
+scheduler_factor: null
+scheduler_patience: null
+scheduler_threshold: null
+scheduler_min_lr: 1.0e-06
+scheduler_type: step_warmup
+step_lr_step_size_ratio: 0.2
+step_lr_gamma: 0.8
+dim: 1
+epochs: 1000
+save_dir: null
+cuda_id: '0'
+dataset: ChuanDian
+catalog_cfg_by_dataset:
+  ChuanDian:
+    train_start_ts: '1975-02-24'
+    val_start_ts: '2011-02-12'
+    test_start_ts: '2016-04-03'
+    mag_completeness: 3.0
+  SCEDC:
+    mag_completeness: 2.0
+seed: 0
+minibatch_training: false
+split_by_time: true
+time_order:
+- train
+- val
+- test
+etas_init_log_jitter: 0.05

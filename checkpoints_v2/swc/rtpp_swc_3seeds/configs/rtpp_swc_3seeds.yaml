@@ -1,0 +1,11 @@
+model: rtpp
+base_config: config/rtpp.yaml
+seeds: [0, 1, 2]
+
+exp_root: checkpoints_v2/swc
+exp_name: rtpp_swc_3seeds
+gpu_ids: [0]
+max_parallel: 3
+jobs_per_gpu: 3
+run_test: true
+ckpt_select: best

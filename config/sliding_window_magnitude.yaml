@@ -4,6 +4,12 @@ task_type: tpp
 baseline_method: all
 # SWC uses the ChuanDian-Standard catalog.
 dataset: ChuanDian
+# Calendar cuts at 10%, 80%, and 90% of the observed M >= 3 time span.
+catalog_cfg_by_dataset:
+  ChuanDian:
+    train_start_ts: '1975-02-24'
+    val_start_ts: '2011-02-12'
+    test_start_ts: '2016-04-03'
 catalog_cfg:
   mag_completeness: 3.0
 split_by_time: true

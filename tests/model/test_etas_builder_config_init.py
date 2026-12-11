@@ -59,6 +59,20 @@ def test_etas_builder_reads_init_params_from_args():
     assert math.isclose(model.alpha.item(), args.productivity_alpha_init, rel_tol=1e-6, abs_tol=1e-8)
 
 
+def test_etas_log_jitter_changes_all_five_initial_parameters_by_seed():
+    builder = ModelBuilder.by_name("etas")()
+    device = torch.device("cpu")
+    baseline = dict(builder(_args(), device).named_parameters())
+    models = [dict(builder(_args(etas_init_log_jitter=0.05, seed=seed), device).named_parameters())
+              for seed in (0, 1, 2, 0)]
+
+    assert len(baseline) == 5
+    for name, value in baseline.items():
+        assert len({model[name].item() for model in models[:3]}) == 3
+        assert torch.equal(models[0][name], models[3][name])
+        assert all(abs((model[name] - value).item()) <= 0.05 for model in models)
+
+
 def test_etas_builder_honors_base_rate_without_bg_model():
     args = _args(base_rate_init=0.73)
     model = ModelBuilder.by_name("etas")()(args, torch.device("cpu"))

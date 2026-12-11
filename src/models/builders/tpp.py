@@ -1,3 +1,5 @@
+import math
+
 from .registry import ModelBuilder
 
 
@@ -260,6 +262,19 @@ class ETASBuilder(ModelBuilder):
             constraint_softness=getattr(args, "etas_constraint_softness", 1e-3),
             loss_weights=_resolve_loss_weights(args),
         )
+        init_log_jitter = float(getattr(args, "etas_init_log_jitter", 0.0))
+        if not math.isfinite(init_log_jitter) or init_log_jitter < 0.0:
+            raise ValueError("etas_init_log_jitter must be finite and nonnegative")
+        if init_log_jitter > 0.0:
+            generator = torch.Generator(device="cpu").manual_seed(int(getattr(args, "seed", 0)))
+            log_parameters = (model.log_mu, model.log_k, model.log_alpha, model.log_c, model.log_p)
+            offsets = torch.empty(len(log_parameters), device="cpu").uniform_(
+                -init_log_jitter, init_log_jitter, generator=generator
+            )
+            with torch.no_grad():
+                for parameter, offset in zip(log_parameters, offsets.to(device)):
+                    if parameter.requires_grad:
+                        parameter.add_(offset)
         if getattr(args, "use_double_precision", False):
             model.double()
         else:

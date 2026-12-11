@@ -46,9 +46,16 @@ cuda_id: "0"
 
 
 # 数据与控制参数
-dataset: SCEDC
-catalog_cfg:
-  mag_completeness: 2.0
+dataset: ChuanDian
+# Calendar cuts at 10%, 80%, and 90% of the observed M >= 3 time span.
+catalog_cfg_by_dataset:
+  ChuanDian:
+    train_start_ts: '1975-02-24'
+    val_start_ts: '2011-02-12'
+    test_start_ts: '2016-04-03'
+    mag_completeness: 3.0
+  SCEDC:
+    mag_completeness: 2.0
 seed: 0
 minibatch_training: false
 split_by_time: true

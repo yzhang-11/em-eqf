@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 import torch
@@ -80,3 +81,27 @@ def test_run_test_tpp_handles_missing_num_events_test(monkeypatch, tmp_path):
     assert captured["metrics"]["num_events_train"] == 11
     assert captured["metrics"]["num_events_val"] == 0
     assert captured["metrics"]["num_events_test"] == 0
+
+
+def test_etas_fp64_evaluation_overrides_checkpoint_precision(monkeypatch, tmp_path):
+    args = OmegaConf.create(dict(model="etas", task_type="tpp", dataset="ChuanDian",
+                                 save_dir=str(tmp_path), use_double_precision=False))
+    torch.save({"hyperparameters": OmegaConf.to_container(args)}, tmp_path / "best_model_1.pth")
+    cli = SimpleNamespace(ckpt_select="best", trial_index=1, test_precision="fp64",
+                          test_reduction="per_time")
+
+    def get_data(runtime_args, base_path, device):
+        assert runtime_args.use_double_precision is True
+        return _DummyTrainStep, None, object(), None, None
+
+    def setup_model(runtime_args, device, **kwargs):
+        assert runtime_args.use_double_precision is True
+        return object(), None, None, None, runtime_args
+
+    monkeypatch.setattr(workflows, "get_model_and_data", get_data)
+    monkeypatch.setattr(workflows.config_setup, "setup_config", setup_model)
+
+    workflows.run_test(cli, args, torch.device("cpu"))
+
+    metrics_path = tmp_path / "test_per_time_fp64" / "metrics_test_best_1.json"
+    assert json.loads(metrics_path.read_text())["nll_train_total"] == -1.0

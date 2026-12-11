@@ -65,7 +65,7 @@ def collect_per_run_rows(exp_dir: Path, metric_keys: Sequence[str], ckpt_select:
     def _row_extra_builder(**kwargs):
         item = kwargs["item"]
         run_name = kwargs["run_name"]
-        variant_name, seed_from_run_name = split_seed_suffix(run_name)
+        variant_name, seed_from_run_name = split_seed_suffix(run_name, seed_only_variant=exp_dir.name)
         row_seed = item.get("seed")
         if row_seed is None:
             row_seed = seed_from_run_name

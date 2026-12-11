@@ -1,0 +1,53 @@
+[
+  {
+    "run": "random_init_seed_0",
+    "seed": 0,
+    "run_dir": "/home/yzzhang/pjt/chuandian_eq/checkpoints_v2/swc/etas_swc_3seeds_random_init/runs/random_init_seed_0",
+    "cfg_path": "/home/yzzhang/pjt/chuandian_eq/checkpoints_v2/swc/etas_swc_3seeds_random_init/runs/random_init_seed_0/config_input.yaml",
+    "cuda_id": 0,
+    "train_returncode": 0,
+    "test_returncode": 0,
+    "test_skipped_reason": null,
+    "test_returncodes": {
+      "best": 0
+    },
+    "test_skipped_reasons": {},
+    "test_ckpt_selects": [
+      "best"
+    ]
+  },
+  {
+    "run": "random_init_seed_2",
+    "seed": 2,
+    "run_dir": "/home/yzzhang/pjt/chuandian_eq/checkpoints_v2/swc/etas_swc_3seeds_random_init/runs/random_init_seed_2",
+    "cfg_path": "/home/yzzhang/pjt/chuandian_eq/checkpoints_v2/swc/etas_swc_3seeds_random_init/runs/random_init_seed_2/config_input.yaml",
+    "cuda_id": 0,
+    "train_returncode": 0,
+    "test_returncode": 0,
+    "test_skipped_reason": null,
+    "test_returncodes": {
+      "best": 0
+    },
+    "test_skipped_reasons": {},
+    "test_ckpt_selects": [
+      "best"
+    ]
+  },
+  {
+    "run": "random_init_seed_1",
+    "seed": 1,
+    "run_dir": "/home/yzzhang/pjt/chuandian_eq/checkpoints_v2/swc/etas_swc_3seeds_random_init/runs/random_init_seed_1",
+    "cfg_path": "/home/yzzhang/pjt/chuandian_eq/checkpoints_v2/swc/etas_swc_3seeds_random_init/runs/random_init_seed_1/config_input.yaml",
+    "cuda_id": 0,
+    "train_returncode": 0,
+    "test_returncode": 0,
+    "test_skipped_reason": null,
+    "test_returncodes": {
+      "best": 0
+    },
+    "test_skipped_reasons": {},
+    "test_ckpt_selects": [
+      "best"
+    ]
+  }
+]

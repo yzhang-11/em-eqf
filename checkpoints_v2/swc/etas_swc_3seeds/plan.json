@@ -1,0 +1,23 @@
+{
+  "model": "etas",
+  "base_config": "/home/yzzhang/pjt/chuandian_eq/config/etas.yaml",
+  "base_config_snapshot": "/home/yzzhang/pjt/chuandian_eq/checkpoints_v2/swc/etas_swc_3seeds/configs/base_etas.yaml",
+  "exp_config": "/home/yzzhang/pjt/chuandian_eq/config/experiments/etas_swc_3seeds.yaml",
+  "exp_config_snapshot": "/home/yzzhang/pjt/chuandian_eq/checkpoints_v2/swc/etas_swc_3seeds/configs/etas_swc_3seeds.yaml",
+  "mode": "matrix",
+  "points": null,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "max_parallel": 3,
+  "gpu_ids": [
+    0
+  ],
+  "jobs_per_gpu": 3,
+  "stop_on_error": false,
+  "resume_exp": false,
+  "skip_done": false,
+  "extra_overrides": {}
+}

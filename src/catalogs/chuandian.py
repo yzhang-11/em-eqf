@@ -106,9 +106,10 @@ class ChuanDianStandard(ChuanDianBase):
         data_dir: Union[str, Path] = None,
         catalog_file: Union[str, Path] = None,
         mag_completeness: float = 3.0,
-        train_start_ts: pd.Timestamp = pd.Timestamp("2000-01-01"),
-        val_start_ts: pd.Timestamp = pd.Timestamp("2015-01-01"),
-        test_start_ts: pd.Timestamp = pd.Timestamp("2018-01-01"),
+        # 1:7:1:1 calendar split of the observed M >= 3 span, rounded to dates.
+        train_start_ts: pd.Timestamp = pd.Timestamp("1975-02-24"),
+        val_start_ts: pd.Timestamp = pd.Timestamp("2011-02-12"),
+        test_start_ts: pd.Timestamp = pd.Timestamp("2016-04-03"),
         b_updater: any = None,
     ):
         super().__init__(
@@ -122,6 +123,7 @@ class ChuanDianStandard(ChuanDianBase):
             "train_start_ts": train_start_ts,
             "val_start_ts": val_start_ts,
             "test_start_ts": test_start_ts,
+            "condition_end_ts": self.metadata["start_ts"] if train_start_ts is None else train_start_ts,
         })
         self.b_updater = b_updater
         self._split_datasets()

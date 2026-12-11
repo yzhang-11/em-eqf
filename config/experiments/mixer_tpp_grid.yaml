@@ -1,105 +1,51 @@
 model: mixer_tpp
 base_config: config/mixer_tpp.yaml
+exp_root: checkpoints_v2/scedc
+exp_name: mixer_tpp_scedc_3seeds
+seeds: [0, 1, 2]
 
-# 建议先用单种子复现实验，再扩展到多种子
-seeds: [0]
-
-# 并发与资源
 gpu_ids: [0]
-max_parallel: 3
-jobs_per_gpu: 3
-stop_on_error: false
-
-# 可选：训练后自动测试
+max_parallel: 1
+jobs_per_gpu: 1
 run_test: true
-ckpt_select: best
-
-
-# 可选：复跑时跳过已完成任务
 resume_exp: true
 skip_done: true
 
+# SCEDC 数据和日期切分沿用基础配置。
 grid:
-  name_prefix: mixer_tpp_ablation
+  name_prefix: ""
+  common:
+    overrides:
+      epochs: 3000
+      features_input_keys: [log_inter_times, mag]
+      mixer_model_config.input_dim: 2
+      predict_b: true
+      use_b_updater: true
+      loss_weights.b_weight: 0.01
+      loss_weights.b_smooth_weight: 0.001
   points:
-    # 1) tpp
+    - name: tpp_log_b
+
+    - name: tpp_b
+      overrides: &mag_only
+        features_input_keys: [mag]
+        mixer_model_config.input_dim: 1
+
+    - name: tpp_log
+      overrides: &fixed_b
+        predict_b: false
+        use_b_updater: false
+        loss_weights.b_weight: 0
+        loss_weights.b_smooth_weight: 0
+
     - name: tpp
       overrides:
-        predict_b: false
-        use_b_updater: false
-        loss_weights.b_weight: 0
-        loss_weights.b_smooth_weight: 0
-        mixer_model_config.input_dim: 1
-        features_input_keys: [mag]
+        <<: [*mag_only, *fixed_b]
 
-    # 2) tpp+b
-    - name: tpp_b
-      overrides:
-        predict_b: true
-        use_b_updater: true
-        loss_weights.b_weight: 0.01
-        loss_weights.b_smooth_weight: 0.001
-        mixer_model_config.input_dim: 1
-        features_input_keys: [mag]
+    - name: tpp_log_b_minus_txpos
+      overrides: &plain_mamba2
+        mixer_model_config.ssm_cfg: {layer: Mamba2}
 
-    # 3) tpp+b+pretrain
-    # 说明：
-    # - name: tpp_b_pretrain
-    #   load_strategy: base
-    #   overrides:
-    #     predict_b: true
-    #     use_b_updater: true
-    #     loss_weights.b_weight: 0.01
-    #     loss_weights.b_smooth_weight: 0.001
-    #     mixer_model_config.input_dim: 1
-    #     features_input_keys: [mag]
-    #     resume_path: ./checkpoints/mixer_tpp_20260206-102040/best_model_1.pth
-    #     load_specific_parts: [encoder]
-    #     resume_optimizer: false
-    #     resume_scheduler: false
-
-    # 4) tpp+log
-    - name: tpp_log
-      overrides:
-        predict_b: false
-        use_b_updater: false
-        loss_weights.b_weight: 0
-        loss_weights.b_smooth_weight: 0
-        mixer_model_config.input_dim: 2
-        features_input_keys: [mag, log_inter_times]
-
-    # 5) tpp+log+b
-    - name: tpp_log_b
-      overrides:
-        predict_b: true
-        use_b_updater: true
-        loss_weights.b_weight: 0.01
-        loss_weights.b_smooth_weight: 0.001
-        mixer_model_config.input_dim: 2
-        features_input_keys: [mag, log_inter_times]
-
-    # 6) tpp-txpos
     - name: tpp_minus_txpos
       overrides:
-        predict_b: true
-        use_b_updater: true
-        loss_weights.b_weight: 0.01
-        loss_weights.b_smooth_weight: 0.001
-        mixer_model_config.input_dim: 1
-        features_input_keys: [mag]
-        mixer_model_config.ssm_cfg:
-          layer: Mamba2
-        mixer_model_config.attn_cfg.layer: MHA
-
-    # 7) tpp+log+b-txpos
-    - name: tpp_log_b_minus_txpos
-      overrides:
-        predict_b: true
-        use_b_updater: true
-        loss_weights.b_weight: 0.01
-        loss_weights.b_smooth_weight: 0.001
-        mixer_model_config.input_dim: 2
-        features_input_keys: [mag, log_inter_times]
-        mixer_model_config.ssm_cfg:
-          layer: Mamba2
-        mixer_model_config.attn_cfg.layer: MHA
+        <<: [*mag_only, *plain_mamba2]

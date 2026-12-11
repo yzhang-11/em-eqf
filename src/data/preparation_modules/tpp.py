@@ -76,7 +76,9 @@ def prepare_data_tpp(args, base_dir):
     from src.catalogs.pathing import build_tpp_catalog_init_kwargs
 
     catalog_ds_class = catalog.Catalog.by_name(f"{args.dataset}-Standard")
-    catalog_cfg = getattr(args, 'catalog_cfg', {})
+    catalog_defaults = getattr(args, "catalog_cfg_by_dataset", None) or {}
+    catalog_cfg = dict(catalog_defaults.get(args.dataset, {}))
+    catalog_cfg.update(getattr(args, "catalog_cfg", None) or {})
     init_kwargs = build_tpp_catalog_init_kwargs(
         catalog_ds_class=catalog_ds_class,
         base_dir=base_dir,

@@ -1,0 +1,11 @@
+{
+  "nll_train_time": 0.7715380191802979,
+  "nll_train_total": 0.7715380191802979,
+  "nll_val_time": 0.23682641983032227,
+  "nll_val_total": 0.23682641983032227,
+  "nll_test_time": 0.7853901982307434,
+  "nll_test_total": 0.7853901982307434,
+  "num_events_train": 8902,
+  "num_events_val": 2062,
+  "num_events_test": 1640
+}

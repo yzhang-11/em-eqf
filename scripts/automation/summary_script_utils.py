@@ -13,20 +13,18 @@ from .analysis_common import (
 )
 
 
-SEED_SUFFIX_PATTERN = re.compile(r"^(?P<base>.+)_seed_(?P<seed>\d+)$")
+SEED_SUFFIX_PATTERN = re.compile(r"^(?:(?P<base>.+)_)?seed_(?P<seed>\d+)$")
 
 
-def split_seed_suffix(run_name: str) -> tuple[str, Optional[int]]:
+def split_seed_suffix(run_name: str, *, seed_only_variant: str = "") -> tuple[str, Optional[int]]:
     text = str(run_name or "")
     matched = SEED_SUFFIX_PATTERN.match(text)
     if not matched:
         return text, None
-    base = matched.group("base")
-    try:
-        seed_value = int(matched.group("seed"))
-    except (TypeError, ValueError):
-        seed_value = None
-    return base, seed_value
+    base = matched.group("base") or seed_only_variant
+    if not base:
+        return text, None
+    return base, int(matched.group("seed"))
 
 
 def infer_variant_name_from_run(run_name: str | None, *, strip_tf_prefix: bool = False) -> str | None:
