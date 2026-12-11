@@ -1,0 +1,23 @@
+{
+  "model": "etas",
+  "base_config": "/root/autodl-tmp/em_eqf/config/etas.yaml",
+  "base_config_snapshot": "/root/autodl-tmp/em_eqf/experiments/etas_scedc_3seeds/configs/base_etas.yaml",
+  "exp_config": "/root/autodl-tmp/em_eqf/config/experiments/etas_scedc_3seeds.yaml",
+  "exp_config_snapshot": "/root/autodl-tmp/em_eqf/experiments/etas_scedc_3seeds/configs/etas_scedc_3seeds.yaml",
+  "mode": "matrix",
+  "points": null,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "max_parallel": 1,
+  "gpu_ids": [
+    0
+  ],
+  "jobs_per_gpu": 1,
+  "stop_on_error": false,
+  "resume_exp": false,
+  "skip_done": false,
+  "extra_overrides": {}
+}

@@ -153,3 +153,6 @@ data/*/cache/
 !experiments/revision/injection_usability/reconciled/*.md
 !experiments/revision/injection_usability/reconciled/*.csv
 !experiments/revision/injection_usability/reconciled/occ_accepted_forms.zip
+
+# Track all files in the published v2 checkpoints.
+!/checkpoints_v2/**

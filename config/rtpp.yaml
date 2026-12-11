@@ -13,9 +13,9 @@ learning_rate: 1e-3 # 5e-4
 weight_decay: 1e-5
 scheduler_factor: null
 scheduler_patience: null
-scheduler_threshold: nulld
+scheduler_threshold: null
 scheduler_min_lr: 1e-6
-scheduler_type:   none
+scheduler_type:  hf_cosine
 step_lr_step_size_ratio: 0.2
 step_lr_gamma: 0.8
 
@@ -31,11 +31,11 @@ num_components: 32
 dim: 1
 epochs: 2000
 save_dir: null
-cuda_id: "1"
+cuda_id: "0"
 
 
 # 数据与控制参数
-dataset: ChuanDian
+dataset: SCEDC
 seed: 0
 minibatch_training: false
 split_by_time: true

@@ -22,9 +22,9 @@ mixer_model_config:
   input_dim: 1
   dropout_prob: 0.1
   d_model: 64
-  n_layer: 1
+  n_layer: 3
   d_intermediate: 128
-  attn_layer_idx: []
+  attn_layer_idx: [2]
   input_proj_type: mlp
   input_proj_hidden: 128
   input_proj_activation: silu
@@ -49,12 +49,12 @@ mixer_model_config:
   residual_in_fp32: true
 num_components: 32
 dim: 1
-epochs: 2000
+epochs: 500
 save_dir: null
 cuda_id: '0'
 dataset: ChuanDian
 seed: 0
-minibatch_training: true
+minibatch_training: false
 split_by_time: true
 time_order:
 - train

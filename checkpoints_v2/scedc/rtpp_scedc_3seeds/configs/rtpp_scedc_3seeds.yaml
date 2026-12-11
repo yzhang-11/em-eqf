@@ -1,0 +1,11 @@
+model: rtpp
+base_config: config/rtpp.yaml
+seeds: [0, 1, 2]
+
+exp_root: experiments
+exp_name: rtpp_scedc_3seeds
+gpu_ids: [0]
+max_parallel: 1
+jobs_per_gpu: 1
+run_test: true
+ckpt_select: best

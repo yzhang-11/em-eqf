@@ -1,0 +1,50 @@
+[
+  {
+    "run": "seed_0",
+    "seed": 0,
+    "run_dir": "/root/autodl-tmp/em_eqf/experiments/rtpp_scedc_3seeds/runs/seed_0",
+    "cfg_path": "/root/autodl-tmp/em_eqf/experiments/rtpp_scedc_3seeds/runs/seed_0/config_input.yaml",
+    "train_returncode": 0,
+    "test_returncode": 0,
+    "test_skipped_reason": null,
+    "test_returncodes": {
+      "best": 0
+    },
+    "test_skipped_reasons": {},
+    "test_ckpt_selects": [
+      "best"
+    ]
+  },
+  {
+    "run": "seed_1",
+    "seed": 1,
+    "run_dir": "/root/autodl-tmp/em_eqf/experiments/rtpp_scedc_3seeds/runs/seed_1",
+    "cfg_path": "/root/autodl-tmp/em_eqf/experiments/rtpp_scedc_3seeds/runs/seed_1/config_input.yaml",
+    "train_returncode": 0,
+    "test_returncode": 0,
+    "test_skipped_reason": null,
+    "test_returncodes": {
+      "best": 0
+    },
+    "test_skipped_reasons": {},
+    "test_ckpt_selects": [
+      "best"
+    ]
+  },
+  {
+    "run": "seed_2",
+    "seed": 2,
+    "run_dir": "/root/autodl-tmp/em_eqf/experiments/rtpp_scedc_3seeds/runs/seed_2",
+    "cfg_path": "/root/autodl-tmp/em_eqf/experiments/rtpp_scedc_3seeds/runs/seed_2/config_input.yaml",
+    "train_returncode": 0,
+    "test_returncode": 0,
+    "test_skipped_reason": null,
+    "test_returncodes": {
+      "best": 0
+    },
+    "test_skipped_reasons": {},
+    "test_ckpt_selects": [
+      "best"
+    ]
+  }
+]

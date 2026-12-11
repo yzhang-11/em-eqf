@@ -21,10 +21,10 @@ loss_reduction: per_time
 # etas_query_chunk_size: 4096
 etas_history_chunk_size: 9192
 etas_grad_checkpoint: true
-etas_enforce_subcritical: false
+etas_enforce_subcritical: true
 etas_max_branching_ratio: 0.95
 etas_effective_branching_t_max: 1.0e4
-etas_enforce_p_gt_one: false
+etas_enforce_p_gt_one: true
 etas_min_omori_p: 1.001
 etas_constraint_softness: 1.0e-3
 
@@ -46,9 +46,9 @@ cuda_id: "0"
 
 
 # 数据与控制参数
-dataset: ChuanDian
+dataset: SCEDC
 catalog_cfg:
-  mag_completeness: 3.0
+  mag_completeness: 2.0
 seed: 0
 minibatch_training: false
 split_by_time: true
