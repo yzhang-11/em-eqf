@@ -309,11 +309,9 @@ class MixerTPP(TPPModel):
         # ---------- b smoothness penalty ----------
         b_smooth = None
         if predict_b and weights.get("b_smooth_weight", 0.0) > 0:
-            mask_pairs = batch.nll_event_mask.bool()
-            mask_pairs = mask_pairs[:, 1:] & mask_pairs[:, :-1]
+            mask_pairs = mask[:, 1:] & mask[:, :-1]
             b_diff_sq = (b_pred[:, 1:] - b_pred[:, :-1]) ** 2
-            delta_t = batch.inter_times[:, 1:].clamp_min(eps)
-            b_smooth = (b_diff_sq / delta_t * mask_pairs).sum(-1)
+            b_smooth = (b_diff_sq * mask_pairs).sum(-1)
             nll_total = nll_total + weights["b_smooth_weight"] * b_smooth
 
         # ---------- b part ----------

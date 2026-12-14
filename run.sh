@@ -132,7 +132,7 @@ case "$action" in
     ;;
   tpp-scedc-summary)
     "$python_bin" scripts/summarize/summarize_grid.py \
-      --exp_dir checkpoints_v2/scedc/mixer_tpp_scedc_3seeds --ckpt_select best \
+      --exp_dir checkpoints_v2/scedc/mixer_tpp_scedc_3seeds_equal --ckpt_select best \
       --metrics nll_test_total,nll_test_time,nll_test_mag,nll_test_b,nll_test_b_smooth,num_events_test \
       --best_metric nll_test_total --best_mode min "$@"
     ;;

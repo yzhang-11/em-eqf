@@ -2,7 +2,7 @@ model: etas
 base_config: config/etas.yaml
 
 # 多数据集复现实验：
-# - 数据集与 catalog_cfg 对齐 config/experiments/rtpp_v2_multi_dataset.yaml。
+# - 数据集与 catalog_cfg 对齐 config/experiments/rtpp_v2_multi_ds_bg.yaml。
 # - 每个 grid point 对应一个数据集；种子在每个数据集下展开。
 seeds: [0, 1, 2]
 

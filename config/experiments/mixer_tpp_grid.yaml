@@ -1,7 +1,7 @@
 model: mixer_tpp
 base_config: config/mixer_tpp_scedc.yaml
 exp_root: checkpoints_v2/scedc
-exp_name: mixer_tpp_scedc_3seeds
+exp_name: mixer_tpp_scedc_3seeds_equal
 seeds: [0, 1, 2]
 
 gpu_ids: [0,1]
@@ -22,7 +22,7 @@ grid:
       predict_b: true
       use_b_updater: true
       loss_weights.b_weight: 0.01          # α_b，b 值 Gamma 约束权重
-      loss_weights.b_smooth_weight: 0.001  # α_c，b 值时间平滑权重
+      loss_weights.b_smooth_weight: 0.3    # α_c，相邻事件等权平滑
   points:
     # 有 logΔt。默认模型及三组正则消融。
     - name: tpp_log_b
@@ -39,6 +39,23 @@ grid:
       overrides:
         loss_weights.b_weight: 0
         loss_weights.b_smooth_weight: 0
+
+    # 有 logΔt，每次只调整一个正则项。
+    - name: tpp_log_b_gamma_low
+      overrides:
+        loss_weights.b_weight: 0.00333
+
+    - name: tpp_log_b_gamma_high
+      overrides:
+        loss_weights.b_weight: 0.03
+
+    - name: tpp_log_b_smooth_low
+      overrides:
+        loss_weights.b_smooth_weight: 0.1
+
+    - name: tpp_log_b_smooth_high
+      overrides:
+        loss_weights.b_smooth_weight: 0.9
 
     # 无 logΔt 的默认模型。
     - name: tpp_b
@@ -83,7 +100,7 @@ grid:
         loss_weights.b_weight: 0
         loss_weights.b_smooth_weight: 0
 
-    # 无 logΔt。分别调整 Gamma 约束和时间平滑权重。
+    # 无 logΔt。分别调整 Gamma 约束和等权平滑系数。
     - name: tpp_b_gamma_low
       overrides:
         <<: *mag_only
@@ -97,9 +114,9 @@ grid:
     - name: tpp_b_smooth_low
       overrides:
         <<: *mag_only
-        loss_weights.b_smooth_weight: 0.000333
+        loss_weights.b_smooth_weight: 0.1
 
     - name: tpp_b_smooth_high
       overrides:
         <<: *mag_only
-        loss_weights.b_smooth_weight: 0.003
+        loss_weights.b_smooth_weight: 0.9

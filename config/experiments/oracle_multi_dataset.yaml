@@ -2,7 +2,7 @@ model: oracle
 base_config: config/oracle.yaml
 
 # Oracle 多数据集复现实验：
-# - 数据集与 catalog_cfg 对齐 rtpp_v2_multi_dataset.yaml。
+# - 数据集与 catalog_cfg 对齐 rtpp_v2_multi_ds_bg.yaml。
 # - Oracle 需要 event-level marks，因此 common.catalog_cfg 保留 Oracle feature builder，
 #   每个数据集只覆盖 freq 和 mag_completeness。
 seeds: [0, 1, 2]
