@@ -119,7 +119,7 @@ def parse_and_prepare_runtime(argv=None):
     )
 
     if args.model == "sliding_window_magnitude" and args_cli.mode == "optuna":
-        parser.error("sliding_window_magnitude uses fixed baseline parameters")
+        parser.error("sliding_window_magnitude uses b_select_on_validation for grid selection")
 
     if args_cli.mode in {"train", "optuna"} or args.model == "sliding_window_magnitude":
         args.save_dir = args_cli.checkpoint_dir or create_save_dir(base_dir="checkpoints", model_name=args.model)

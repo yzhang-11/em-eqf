@@ -276,7 +276,8 @@ class Batch(DotDict):
         t_nll_start = float(self.t_nll_start[idx])
         other_attr = {}
         for k in self.keys():
-            if k not in self.default_batch_attrs:
+            # Batch.from_list regenerates these fields from the sequence.
+            if k not in self.default_batch_attrs and k not in {"nll_event_mask", "input_mask", "type_seq"}:
                 other_attr[k] = self[k][idx, :length].clone()
         return Sequence(
             inter_times=inter_times,

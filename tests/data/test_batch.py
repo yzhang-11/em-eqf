@@ -115,3 +115,12 @@ def test_nll_start_idx_regular_window_keeps_first_future_event():
     assert float(batch.nll_event_mask.sum().item()) == 1.0
 
 
+
+
+def test_sequence_roundtrip_regenerates_derived_masks():
+    original = Batch.from_list([Sequence(
+        inter_times=torch.tensor([1., 1., 2.]), t_nll_start=1.5, mag=torch.tensor([3., 4.])
+    )])
+    restored = Batch.from_list([original.get_sequence(0)])
+    for key in ("mag", "type_seq", "input_mask", "nll_event_mask"):
+        torch.testing.assert_close(restored[key], original[key])

@@ -1,0 +1,19 @@
+model: etas
+base_config: checkpoints_v2/scedc/etas_scedc_3seeds/configs/base_etas.yaml
+seeds: [0, 1, 2]
+
+exp_root: checkpoints_v2/scedc
+exp_name: etas_scedc_3seeds_Mc2p5_random_init
+gpu_ids: [0,1]
+max_parallel: 4
+jobs_per_gpu: 2
+run_test: true
+ckpt_select: best
+
+grid:
+  name_prefix: ""
+  points:
+    - name: mc2p5
+      overrides:
+        catalog_cfg.mag_completeness: 2.5
+        etas_init_log_jitter: 0.05

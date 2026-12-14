@@ -15,6 +15,8 @@ grid:
       epochs: 2000
       minibatch_training: true
       batch_size: 16
+      features_input_keys: [mag]
+      mixer_model_config.input_dim: 1
       mixer_model_config.n_layer: 1
       mixer_model_config.attn_layer_idx: []
       mixer_model_config.ssm_cfg.rotary_emb_scale_base: 8192
@@ -36,6 +38,14 @@ grid:
         <<: *azdx_v1
         mixer_model_config.ssm_cfg.rotary_emb_scale_base: 1024
         mixer_model_config.attn_cfg.rotary_emb_scale_base: 1024
+
+    - name: AZDX_v1_xpos1024_log_6000ep
+      source_run: mixer_tpp_20260508-182744
+      overrides:
+        <<: *azdx_v1_xpos1024
+        features_input_keys: [log_inter_times, mag]
+        mixer_model_config.input_dim: 2
+        epochs: 6000
 
     - name: AZDX_v1_xpos1024_6000ep
       source_run: mixer_tpp_20260508-182744

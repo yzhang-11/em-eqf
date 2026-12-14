@@ -1,17 +1,17 @@
 model: mixer_tpp
-base_config: config/mixer_tpp.yaml
+base_config: config/mixer_tpp_scedc.yaml
 exp_root: checkpoints_v2/scedc
 exp_name: mixer_tpp_scedc_3seeds
 seeds: [0, 1, 2]
 
-gpu_ids: [0]
-max_parallel: 1
+gpu_ids: [0,1]
+max_parallel: 2
 jobs_per_gpu: 1
 run_test: true
 resume_exp: true
 skip_done: true
 
-# SCEDC 数据和日期切分沿用基础配置。
+# 数据集和时间切分沿用原实验的 SCEDC 基础配置。
 grid:
   name_prefix: ""
   common:
@@ -21,16 +21,32 @@ grid:
       mixer_model_config.input_dim: 2
       predict_b: true
       use_b_updater: true
-      loss_weights.b_weight: 0.01
-      loss_weights.b_smooth_weight: 0.001
+      loss_weights.b_weight: 0.01          # α_b，b 值 Gamma 约束权重
+      loss_weights.b_smooth_weight: 0.001  # α_c，b 值时间平滑权重
   points:
+    # 有 logΔt。默认模型及三组正则消融。
     - name: tpp_log_b
 
+    - name: tpp_log_b_no_b_dist
+      overrides:
+        loss_weights.b_weight: 0
+
+    - name: tpp_log_b_no_b_smooth
+      overrides:
+        loss_weights.b_smooth_weight: 0
+
+    - name: tpp_log_b_no_b_aux_loss
+      overrides:
+        loss_weights.b_weight: 0
+        loss_weights.b_smooth_weight: 0
+
+    # 无 logΔt 的默认模型。
     - name: tpp_b
       overrides: &mag_only
         features_input_keys: [mag]
         mixer_model_config.input_dim: 1
 
+    # 原有的固定 b 值与位置编码对照。
     - name: tpp_log
       overrides: &fixed_b
         predict_b: false
@@ -49,3 +65,41 @@ grid:
     - name: tpp_minus_txpos
       overrides:
         <<: [*mag_only, *plain_mamba2]
+
+    # 无 logΔt 的三组正则消融。
+    - name: tpp_b_no_b_dist
+      overrides:
+        <<: *mag_only
+        loss_weights.b_weight: 0
+
+    - name: tpp_b_no_b_smooth
+      overrides:
+        <<: *mag_only
+        loss_weights.b_smooth_weight: 0
+
+    - name: tpp_b_no_b_aux_loss
+      overrides:
+        <<: *mag_only
+        loss_weights.b_weight: 0
+        loss_weights.b_smooth_weight: 0
+
+    # 无 logΔt。分别调整 Gamma 约束和时间平滑权重。
+    - name: tpp_b_gamma_low
+      overrides:
+        <<: *mag_only
+        loss_weights.b_weight: 0.00333
+
+    - name: tpp_b_gamma_high
+      overrides:
+        <<: *mag_only
+        loss_weights.b_weight: 0.03
+
+    - name: tpp_b_smooth_low
+      overrides:
+        <<: *mag_only
+        loss_weights.b_smooth_weight: 0.000333
+
+    - name: tpp_b_smooth_high
+      overrides:
+        <<: *mag_only
+        loss_weights.b_smooth_weight: 0.003

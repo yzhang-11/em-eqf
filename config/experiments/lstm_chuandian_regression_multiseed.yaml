@@ -1,0 +1,36 @@
+model: lstm
+base_config: config/lstm.yaml
+
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+gpu_ids: [0, 1]
+max_parallel: 2
+jobs_per_gpu: 1
+stop_on_error: false
+
+exp_root: experiments
+exp_name: lstm_chuandian_regression_9_seeds
+run_test: true
+ckpt_select: last
+resume_exp: true
+skip_done: true
+
+grid:
+  name_prefix: lstm
+  common:
+    Twindow: 360
+    Tfore: 180
+    Mf: 3
+    dt: 10
+    context_len: 1
+    overrides:
+      dataset: ChuanDian
+      Mc: 3
+      split_by_time: true
+      split_dates:
+        train_end: '2011-02-12'
+        validation_end: '2016-04-03'
+        test_end: '2021-05-24'
+  points:
+    - name: 300ep
+      overrides:
+        epochs: 300

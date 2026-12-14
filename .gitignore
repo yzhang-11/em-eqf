@@ -25,6 +25,7 @@ data/CCL/**
 notebooks/cache/
 notebooks/figs/
 notebooks/metrics/
+/notebooks/figures/SWC_b_t_full_tpp_*.pdf
 check_version.ipynb
 ckpt_utils.ipynb
 tests/mnt/
@@ -154,5 +155,5 @@ data/*/cache/
 !experiments/revision/injection_usability/reconciled/*.csv
 !experiments/revision/injection_usability/reconciled/occ_accepted_forms.zip
 
-# Track all files in the published v2 checkpoints.
-!/checkpoints_v2/**
+# Keep new v2 checkpoint runs local unless explicitly archived.
+/checkpoints_v2/

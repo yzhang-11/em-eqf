@@ -15,11 +15,18 @@ grid:
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_seed_0/last_model_1.pth
     - name: azdx_v1_xpos1024
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_seed_0/last_model_1.pth
-    - name: azdx_v1_xpos1024_6000ep
+    - &azdx_v1_xpos1024_6000ep
+      name: azdx_v1_xpos1024_6000ep
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_6000ep_seed_0/last_model_1.pth
+    - name: azdx_v1_xpos1024_6000ep_logt
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_log_6000ep_seed_0/last_model_1.pth
+      overrides:
+        features_input_keys: [log_inter_times, mag]
+        mixer_model_config.input_dim: 2
     - name: azdx_minus_b_v1
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/AZDX_minus_b_v1_seed_0/last_model_1.pth
-    - name: azdx_minus_b_v1_xpos1024_6000ep
+    - &azdx_minus_b_v1_xpos1024_6000ep
+      name: azdx_minus_b_v1_xpos1024_6000ep
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/AZDX_minus_b_v1_xpos1024_6000ep_seed_0/last_model_1.pth
     - name: scedc_v1
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_seed_0/last_model_1.pth
@@ -33,10 +40,29 @@ grid:
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_xpos1024_mc_inclusive_seed_0/last_model_1.pth
     - name: scedc_minus_b_v1_xpos1024_mc_inclusive
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_minus_b_v1_xpos1024_mc_inclusive_seed_0/last_model_1.pth
-    - name: scedc_v1_xpos1024_6000ep
+    - &scedc_v1_xpos1024_6000ep
+      name: scedc_v1_xpos1024_6000ep
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_xpos1024_6000ep_seed_0/last_model_1.pth
-    - name: scedc_minus_b_v1_xpos1024_6000ep
+    - &scedc_minus_b_v1_xpos1024_6000ep
+      name: scedc_minus_b_v1_xpos1024_6000ep
       resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_minus_b_v1_xpos1024_6000ep_seed_0/last_model_1.pth
+
+    - name: azdx_v1_xpos1024_6000ep_no_residual
+      <<: *azdx_v1_xpos1024_6000ep
+      overrides:
+        mixer_model_config.use_residual: false
+    - name: azdx_minus_b_v1_xpos1024_6000ep_no_residual
+      <<: *azdx_minus_b_v1_xpos1024_6000ep
+      overrides:
+        mixer_model_config.use_residual: false
+    - name: scedc_v1_xpos1024_6000ep_no_residual
+      <<: *scedc_v1_xpos1024_6000ep
+      overrides:
+        mixer_model_config.use_residual: false
+    - name: scedc_minus_b_v1_xpos1024_6000ep_no_residual
+      <<: *scedc_minus_b_v1_xpos1024_6000ep
+      overrides:
+        mixer_model_config.use_residual: false
 
 gpu_ids: [0,1]
 jobs_per_gpu: 3

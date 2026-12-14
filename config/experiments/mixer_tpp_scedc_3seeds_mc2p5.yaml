@@ -1,0 +1,51 @@
+model: mixer_tpp
+base_config: config/mixer_tpp_scedc.yaml
+exp_root: checkpoints_v2/scedc
+exp_name: mixer_tpp_scedc_3seeds_Mc2p5
+seeds: [0, 1, 2]
+
+gpu_ids: [0]
+max_parallel: 3
+jobs_per_gpu: 3
+run_test: true
+resume_exp: true
+skip_done: true
+
+grid:
+  name_prefix: ""
+  common:
+    overrides:
+      catalog_cfg.mag_completeness: 2.5
+      epochs: 3000
+      features_input_keys: [log_inter_times, mag]
+      mixer_model_config.input_dim: 2
+      predict_b: true
+      use_b_updater: true
+      loss_weights.b_weight: 0.01
+      loss_weights.b_smooth_weight: 0.001
+  points:
+    - name: tpp_log_b
+
+    - name: tpp_b
+      overrides: &mag_only
+        features_input_keys: [mag]
+        mixer_model_config.input_dim: 1
+
+    - name: tpp_log
+      overrides: &fixed_b
+        predict_b: false
+        use_b_updater: false
+        loss_weights.b_weight: 0
+        loss_weights.b_smooth_weight: 0
+
+    - name: tpp
+      overrides:
+        <<: [*mag_only, *fixed_b]
+
+    - name: tpp_log_b_minus_txpos
+      overrides: &plain_mamba2
+        mixer_model_config.ssm_cfg: {layer: Mamba2}
+
+    - name: tpp_minus_txpos
+      overrides:
+        <<: [*mag_only, *plain_mamba2]

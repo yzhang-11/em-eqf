@@ -39,10 +39,13 @@ def load_resume_checkpoint(args, device):
 def _run_magnitude_baselines(args, device):
     from omegaconf import OmegaConf
 
+    from src.models.tpp.magnitude_baselines import select_magnitude_parameters
+
     args.event_drop_prob = 0.0
     train_step, _, train_loader, val_loader, test_loader = get_model_and_data(
         args, f"data/{args.dataset}", device
     )
+    grid = select_magnitude_parameters(args, val_loader)
     model = ModelBuilder.by_name(args.model)()(args, device)
     model.fit(train_loader)
     _, metrics = train_step.test(
@@ -51,8 +54,11 @@ def _run_magnitude_baselines(args, device):
         val_loader=val_loader,
         test_loader=test_loader,
         device=device,
-        nll_kwargs={"reduction": model.reduction},
+        nll_kwargs={"reduction": model.reduction, "report_both": True},
     )
+    if grid:
+        metrics["validation_nll_per_event"] = grid
+        metrics["selected_parameters"] = {key: getattr(args, key) for key in grid}
     for split in ("train", "val", "test"):
         metrics[f"num_events_{split}"] = _safe_event_count(args, f"num_events_{split}")
     if model.training_b is not None:
@@ -109,6 +115,8 @@ def run_test(args_cli, args, device):
     if test_precision is not None and args.model.lower() not in {"etas", "etas_zhuang"}:
         raise ValueError("--test_precision requires etas or etas_zhuang")
     if args.model == "sliding_window_magnitude":
+        if test_reduction is not None:
+            args.loss_reduction = test_reduction
         return _run_magnitude_baselines(args, device)
     checkpoint_path = build_test_checkpoint_path(args_cli, args.save_dir)
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)

@@ -19,12 +19,21 @@ batch_size: 1
 pad_token_id: 1
 mag_max: 10.0
 loss_reduction: per_time
-# Fixed-window MLE with b_prior fallback for sparse or degenerate windows.
+# Each method selects its own parameter by validation magnitude NLL/event.
+# Set false to use the scalar settings below without a search.
+b_select_on_validation: true
+b_window_mode: event_count  # event_count or time (days)
+b_window_count: 200
+b_window_count_grid: [50, 100, 200, 400, 800]
+b_window_len_grid: [7, 30, 90, 180, 365]
+# Use the available history above Mc, falling back to b_prior below b_min_count
+# or when the entire window has M = Mc.
 b_window_len: 30.0
 b_min_count: 50
 b_prior: 1.0
 # Discounted Gamma updater scored using its pre-event posterior mean b.
 b_delta: 0.98
+b_delta_grid: [0.96, 0.98, 0.99, 0.995, 0.9975]
 b_a0: 50.0
 seed: 0
 cuda_id: "0"

@@ -76,12 +76,14 @@ def resolve_best_metric_name(rows: Sequence[Dict], metric_name: str) -> str:
     return metric_name
 
 
-def find_metrics_file(run_dir: Path, ckpt_select: str = "auto") -> Optional[Path]:
+def find_metrics_file(run_dir: Path, ckpt_select: str = "auto", *, fallback: bool = True) -> Optional[Path]:
     select_mode = str(ckpt_select).strip().lower()
     if select_mode in {"best", "last"}:
         candidates = sorted(run_dir.glob(f"metrics_test_{select_mode}_*.json"))
         if candidates:
             return candidates[0]
+        if not fallback:
+            return None
 
     candidates = sorted(run_dir.glob("metrics_test_*.json"))
     if not candidates:
@@ -89,7 +91,7 @@ def find_metrics_file(run_dir: Path, ckpt_select: str = "auto") -> Optional[Path
     return candidates[0]
 
 
-def resolve_run_dir(exp_dir: Path, run_name: str, run_dir_raw, ckpt_select: str = "auto") -> Path:
+def resolve_run_dir(exp_dir: Path, run_name: str, run_dir_raw, ckpt_select: str = "auto", *, fallback: bool = True) -> Path:
     local_run_dir = (exp_dir / "runs" / str(run_name)).resolve()
     candidates: List[Path] = [local_run_dir]
 
@@ -110,7 +112,7 @@ def resolve_run_dir(exp_dir: Path, run_name: str, run_dir_raw, ckpt_select: str 
         uniq_candidates.append(candidate)
 
     for candidate in uniq_candidates:
-        if find_metrics_file(candidate, ckpt_select=ckpt_select) is not None:
+        if find_metrics_file(candidate, ckpt_select=ckpt_select, fallback=fallback) is not None:
             return candidate
     for candidate in uniq_candidates:
         if candidate.exists():

@@ -3,8 +3,8 @@ base_config: config/reg_mixer_attnpl_t.yaml
 
 seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8]
 gpu_ids: [0, 1]
-max_parallel: 6
-jobs_per_gpu: 3
+max_parallel: 2
+jobs_per_gpu: 1
 stop_on_error: false
 
 exp_root: experiments
@@ -57,6 +57,26 @@ grid:
       overrides: &trial_0010_30ep
         <<: *trial_0010_lr
         epochs: 30
+    - name: trial_0010_30ep_no_conv
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_30ep
+        mixer_model_config.ssm_cfg.use_conv: false
+    - name: trial_0010_30ep_residual
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_30ep
+        mixer_model_config.use_residual: true
+    - name: trial_0010_40ep_no_conv
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_40ep
+        mixer_model_config.ssm_cfg.use_conv: false
+    - name: trial_0010_40ep_residual
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_40ep
+        mixer_model_config.use_residual: true
     - name: trial_0010_30ep_pretrain_azdx_v1
       source_trial: 10
       overrides:
@@ -67,6 +87,30 @@ grid:
       overrides:
         <<: *trial_0010_40ep
         resume_path: *azdx_v1_pretrain
+    - name: trial_0010_30ep_logt
+      source_trial: 10
+      overrides: &trial_0010_30ep_logt
+        <<: *trial_0010_30ep
+        features_input_keys: [log_inter_times, mag]
+        mixer_model_config.input_dim: 2
+        resume_path: &azdx_v1_logt_pretrain ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_log_6000ep_seed_0/last_model_1.pth
+    - name: trial_0010_40ep_logt
+      source_trial: 10
+      overrides: &trial_0010_40ep_logt
+        <<: *trial_0010_40ep
+        features_input_keys: [log_inter_times, mag]
+        mixer_model_config.input_dim: 2
+        resume_path: *azdx_v1_logt_pretrain
+    - name: trial_0010_30ep_logt_pretrain_20261212_212757
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_30ep_logt
+        resume_path: &azdx_logt_20261212_212757 ./checkpoints/mixer_tpp_20261212-212757/last_model_1.pth
+    - name: trial_0010_40ep_logt_pretrain_20261212_212757
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_40ep_logt
+        resume_path: *azdx_logt_20261212_212757
     - name: trial_0010_30ep_pretrain_azdx_v1_xpos1024
       source_trial: 10
       overrides:

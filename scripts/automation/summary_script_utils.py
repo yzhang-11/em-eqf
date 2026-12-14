@@ -69,6 +69,7 @@ def collect_per_run_summary_rows(
     metric_keys: Sequence[str],
     *,
     ckpt_select: str = "best",
+    strict_ckpt_select: bool = False,
     row_extra_builder: Callable[..., Optional[Dict]],
     sort_key_fn=None,
 ) -> List[Dict]:
@@ -81,8 +82,12 @@ def collect_per_run_summary_rows(
             continue
 
         run_name = str(run_name)
-        run_dir = resolve_run_dir(exp_dir, run_name, item.get("run_dir"), ckpt_select="auto")
-        metrics_path = find_metrics_file(run_dir, ckpt_select=ckpt_select)
+        run_dir = resolve_run_dir(
+            exp_dir, run_name, item.get("run_dir"),
+            ckpt_select=ckpt_select if strict_ckpt_select else "auto",
+            fallback=not strict_ckpt_select,
+        )
+        metrics_path = find_metrics_file(run_dir, ckpt_select=ckpt_select, fallback=not strict_ckpt_select)
         metrics = load_json_mapping(metrics_path)
 
         row = {
