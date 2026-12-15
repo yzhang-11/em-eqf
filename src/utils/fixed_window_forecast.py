@@ -9,6 +9,7 @@ from multiprocessing import get_context
 import numpy as np
 import torch
 
+from src.models.tpp.etas import ETAS
 from src.train.config_setup import load_and_prepare_model
 from src.utils.catalog_tests import (
     compute_magnitude_distribution,
@@ -47,10 +48,15 @@ def _load_worker_inputs(checkpoint, dataset, data_dir, device, max_magnitude):
         raise ValueError(f'Checkpoint dataset {args.dataset!r} does not match {dataset!r}.')
     if hasattr(model, 'M_m'):
         model.M_m = torch.as_tensor(max_magnitude, device=device, dtype=model.M_m.dtype)
+    catalog_cfg = dict((getattr(args, 'catalog_cfg_by_dataset', None) or {}).get(dataset, {}))
+    catalog_cfg.update(getattr(args, 'catalog_cfg', None) or {})
     catalog, _, _ = load_tpp_catalog(
-        dataset, base_dir=data_dir / dataset, catalog_cfg=getattr(args, 'catalog_cfg', {}),
+        dataset, base_dir=data_dir / dataset, catalog_cfg=catalog_cfg,
     )
-    return model, catalog.test[0], catalog.metadata['mag_completeness']
+    mc = catalog.metadata['mag_completeness']
+    if float(getattr(args, 'mag_completeness', mc)) != float(mc):
+        raise ValueError(f'{checkpoint}: magnitude threshold mismatch')
+    return model, catalog.test[0], mc
 
 
 def _sample_window(
@@ -58,19 +64,33 @@ def _sample_window(
     num_samples, samples_per_batch, max_sample_len, max_magnitude, retain_example,
 ):
     model, test, min_mw = _load_worker_inputs(checkpoint, dataset, data_dir, device, max_magnitude)
+    if start < test.t_nll_start or end > test.t_end + 1e-6:
+        raise ValueError(f'{checkpoint}: forecast outside the test split')
     arrivals = test.arrival_times.numpy()
     left, right = np.searchsorted(arrivals, [start, end], side='left')
     observed = test.mag.numpy().reshape(-1)[left:right]
-    past = history_before(test, start).to(device)
+    past = history_before(test, start)
+    if not isinstance(model, ETAS):
+        if next(model.parameters()).dtype == torch.float32:
+            past.float()
+        past.to(device)
     if len(past) != left:
         raise ValueError(f'History for {dataset} at day {start:g} crosses the forecast origin.')
 
     set_seed(seed)
     with torch.inference_mode():
-        forecasts = sample_tpp_forecasts(
-            model, past, duration=end - start, num_samples=num_samples,
-            samples_per_batch=samples_per_batch, sample_max_length=max_sample_len,
-        )
+        if isinstance(model, ETAS):
+            # ETAS resets its NumPy stream on every call. Draw the window once
+            # and parallelize across origins instead of nesting joblib workers.
+            forecasts = model.sample(
+                batch_size=num_samples, duration=end - start, past_seq=past,
+                random_state=seed, max_length=max_sample_len, n_jobs=1, return_sequences=True,
+            )
+        else:
+            forecasts = sample_tpp_forecasts(
+                model, past, duration=end - start, num_samples=num_samples,
+                samples_per_batch=samples_per_batch, sample_max_length=max_sample_len,
+            )
     if len(forecasts) != num_samples:
         raise RuntimeError(f'{dataset} day {start:g}: got {len(forecasts)} simulated catalogs.')
 
@@ -97,7 +117,7 @@ def _sample_window(
         null = np.asarray(m_test['test_distribution'])
         statistic = m_test['obs_d_statistic']
     row = dict(
-        observed_count=len(observed), mean_count=counts.mean(), count_rank=rank,
+        sampling_seed=seed, observed_count=len(observed), mean_count=counts.mean(), count_rank=rank,
         n_test_delta_1=n_test.quantile[0], n_test_delta_2=n_test.quantile[1],
         m_test_delta_1=m_delta_1, m_test_delta_2=m_delta_2,
         m_status='valid' if null.size else ('empty observation' if not observed.size else 'empty simulation'),
@@ -108,6 +128,7 @@ def _sample_window(
 
 def sample_windows_parallel(
     runs, devices, data_dir, *, seed, num_samples, samples_per_batch, max_sample_len, max_magnitude,
+    group_by_run=False,
 ):
     """Dispatch independent windows across spawned workers and restore calendar order."""
     if not devices:
@@ -120,6 +141,7 @@ def sample_windows_parallel(
         example_indices = {0, (len(windows) - 1) // 2, len(windows) - 1}
         tasks_by_catalog.append([
             (label, index, dataset, checkpoint, window,
+             int(window.sampling_seed) if hasattr(window, 'sampling_seed') else
              int(np.random.SeedSequence([seed, catalog_index, index]).generate_state(1)[0]),
              index in example_indices)
             for index, window in enumerate(windows.itertuples(index=False))
@@ -136,6 +158,9 @@ def sample_windows_parallel(
             for device in devices
         ]
         tasks = (task for batch in zip_longest(*tasks_by_catalog) for task in batch if task is not None)
+        if group_by_run:
+            # Keep consecutive origins on the same checkpoints for the worker cache.
+            tasks = (task for group in tasks_by_catalog for task in group)
         futures = {}
 
         def submit_next(worker):

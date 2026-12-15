@@ -4,9 +4,9 @@ exp_root: checkpoints_v2/scedc
 exp_name: mixer_tpp_scedc_3seeds_equal
 seeds: [0, 1, 2]
 
-gpu_ids: [0,1]
-max_parallel: 2
-jobs_per_gpu: 1
+gpu_ids: [0]
+max_parallel: 4
+jobs_per_gpu: 4
 run_test: true
 resume_exp: true
 skip_done: true

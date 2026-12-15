@@ -64,8 +64,17 @@ grid:
       overrides:
         mixer_model_config.use_residual: false
 
-gpu_ids: [0,1]
-jobs_per_gpu: 3
+    - name: azdx_v1_xpos1024_2000ep_dual_reg
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_2000ep_dual_reg_seed_0/last_model_1.pth
+    - name: azdx_v1_xpos1024_6000ep_dual_reg
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_6000ep_dual_reg_seed_0/last_model_1.pth
+    - name: scedc_v1_xpos1024_2000ep_dual_reg
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_xpos1024_2000ep_dual_reg_seed_0/last_model_1.pth
+    - name: scedc_v1_xpos1024_6000ep_dual_reg
+      resume_path: ./experiments/mixer_tpp_pre_v1/runs/SCEDC_v1_xpos1024_6000ep_dual_reg_seed_0/last_model_1.pth
+
+gpu_ids: [0]
+jobs_per_gpu: 6
 max_parallel: 6
 exp_root: experiments
 exp_name: clf_mixer_multiwindow_pretrain_v1_bce

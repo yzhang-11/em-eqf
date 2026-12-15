@@ -2,7 +2,7 @@ model: mixer_tpp
 base_config: config/mixer_tpp.yaml
 exp_name: mixer_tpp_pre_v1
 seeds: [0]
-max_parallel: 2
+max_parallel: 4
 
 # Single-layer, minibatch pretraining variants for clf_pre_v1.
 # source_run identifies the original checkpoint directory in the clean branch.
@@ -124,4 +124,28 @@ grid:
       source_run: mixer_tpp_20260514-211318
       overrides:
         <<: *scedc_minus_b_v1_xpos1024
+        epochs: 6000
+
+    - name: AZDX_v1_xpos1024_2000ep_dual_reg
+      overrides: &azdx_xpos1024_dual_reg
+        <<: *azdx_v1_xpos1024
+        epochs: 2000
+        loss_weights.b_weight: 0.01
+        loss_weights.b_smooth_weight: 0.3
+
+    - name: AZDX_v1_xpos1024_6000ep_dual_reg
+      overrides:
+        <<: *azdx_xpos1024_dual_reg
+        epochs: 6000
+
+    - name: SCEDC_v1_xpos1024_2000ep_dual_reg
+      overrides: &scedc_xpos1024_dual_reg
+        <<: *scedc_v1_xpos1024
+        epochs: 2000
+        loss_weights.b_weight: 0.01
+        loss_weights.b_smooth_weight: 0.3
+
+    - name: SCEDC_v1_xpos1024_6000ep_dual_reg
+      overrides:
+        <<: *scedc_xpos1024_dual_reg
         epochs: 6000

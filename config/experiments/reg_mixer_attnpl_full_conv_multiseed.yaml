@@ -2,9 +2,9 @@ model: reg_mixer_attnpl_t
 base_config: config/reg_mixer_attnpl_t.yaml
 
 seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8]
-gpu_ids: [0, 1]
+gpu_ids: [0]
 max_parallel: 2
-jobs_per_gpu: 1
+jobs_per_gpu: 2
 stop_on_error: false
 
 exp_root: experiments
@@ -31,7 +31,8 @@ grid:
       mixer_model_config.ssm_cfg.conv_init: identity
       epochs: 140
   # 三组源配置按 seed 4 的 last RMSE 筛选。原有名称保留，用于复用已完成的 identity 实验。
-  points:
+  # Retain the 530 grid for its YAML anchors. Only points below are scheduled.
+  previous_points: &previous_points
     - name: trial_0014
       source_trial: 14
       overrides: &trial_0014_lr
@@ -191,3 +192,25 @@ grid:
         <<: *ref_20261204_165920_training
         resume_path: ./checkpoints/mixer_tpp_20260508-182744/last_model_1.pth
         load_specific_parts: [base_model.encoder.input_proj, base_model.encoder.layers.0]
+
+  points:
+    - name: trial_0010_30ep_azdx_xpos1024_2000ep_dual_reg
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_30ep
+        resume_path: &azdx_dual_2000 ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_2000ep_dual_reg_seed_0/last_model_1.pth
+    - name: trial_0010_40ep_azdx_xpos1024_2000ep_dual_reg
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_40ep
+        resume_path: *azdx_dual_2000
+    - name: trial_0010_30ep_azdx_xpos1024_6000ep_dual_reg
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_30ep
+        resume_path: &azdx_dual_6000 ./experiments/mixer_tpp_pre_v1/runs/AZDX_v1_xpos1024_6000ep_dual_reg_seed_0/last_model_1.pth
+    - name: trial_0010_40ep_azdx_xpos1024_6000ep_dual_reg
+      source_trial: 10
+      overrides:
+        <<: *trial_0010_40ep
+        resume_path: *azdx_dual_6000

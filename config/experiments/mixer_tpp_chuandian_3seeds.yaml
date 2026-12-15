@@ -4,9 +4,9 @@ exp_root: checkpoints_v2/swc
 exp_name: mixer_tpp_chuandian_3seeds_equal
 seeds: [0, 1, 2]
 
-gpu_ids: [0,1]
+gpu_ids: [0]
 max_parallel: 6
-jobs_per_gpu: 3
+jobs_per_gpu: 6
 run_test: true
 resume_exp: true
 skip_done: true
